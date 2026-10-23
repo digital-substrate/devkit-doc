@@ -113,7 +113,8 @@ The decree's reach mirrors how reduction treats each container:
 |-----------------|---------------------------------------------------------|
 | Set / Map       | fine, per element / entry (union, subtract, update)     |
 | Structure       | per field (`Document_Update`, sibling fields preserved) |
-| XArray / Vector | field-scoped `Document_Update` (whole field)            |
+| XArray          | per position (insert, remove, update); a reorder whole  |
+| Vector          | field-scoped `Document_Update` (whole field)            |
 
 A decree is anchored on the conflict's own `path` — the finest locus the
 analysis could anchor the lost intent to — and the supervisor dictates only
@@ -121,8 +122,12 @@ the *value* that should survive there
 (`CommitMergeResolution(conflict, chosen)`). `reconcile` applies a recursive
 deep `Document_Update` at that path, so the reduced document's sibling fields
 and leaves are preserved untouched; the blast radius is bounded to the locus,
-not the whole document. Sequence reordering and element-level XArray decrees
-are out of scope.
+not the whole document. A conflict on an xarray is located at the xarray
+itself, so its decree names the whole list, but the survival commit writes it
+by position: what the decree inserts, removes or changes against
+`merge_state`, every other position left as the merge wrote it. A decree that
+reorders the positions both hold, which no position operation expresses, is
+written whole. Element-level decrees are out of scope.
 
 ## When there is no base
 

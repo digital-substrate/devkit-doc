@@ -126,7 +126,11 @@ language provides the levers — none of them new:
   of inserts from different streams is fixed by linearisation order, not by
   their positions — rely on the element set, not on its order.
   Concurrent writes to the *same* element collapse to last-writer-wins,
-  silently dropping one value. Prefer `xarray` over `vector` when
+  dropping one value, which the merge analysis reports. This holds
+  whether the edit is written with `insert_in_xarray` and its siblings or
+  with `diff`, which writes an xarray by position; a `diff` that reorders
+  the positions both states hold writes the whole list, which is then
+  last-writer-wins as a whole. Prefer `xarray` over `vector` when
   concurrent inserts must not be lost — `vector`'s integer indices
   collide under concurrency; see
   [Vector vs XArray](../dsviper-python/collections.md#vector-vs-xarray-when-to-use-each).

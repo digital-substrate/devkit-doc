@@ -84,6 +84,7 @@ stored once. A different layout over the same bytes is a different id.
 | Database reference (content-addressed) | {js:class}`ValueBlobId` | `new ValueBlobId(layout, blob)` |
 | Stored-blob metadata and stats | {js:class}`BlobInfo` / {js:class}`BlobStatistics` | `db.blobInfo(id)` |
 | Stream a large blob in chunks | {js:class}`BlobStream` | `db.blobStreamCreate(layout, size)` |
+| Read a large blob back in pieces | {js:class}`BlobReader` | `db.blobReaderOpen(blobId)`, `blobReaderRead` |
 
 {tip}
 The full database blob surface — `createBlob`, `createBlobFromBuffer`,
@@ -111,6 +112,7 @@ BlobPackRegion
 
 ```{js-summary}
 BlobStream
+BlobReader
 BlobEncoder
 BlobEncoderLayout
 BlobView
@@ -156,6 +158,10 @@ BlobStatistics
 ```
 
 ```{js:autoclass} BlobStream
+:members:
+```
+
+```{js:autoclass} BlobReader
 :members:
 ```
 

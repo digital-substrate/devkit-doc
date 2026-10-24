@@ -81,6 +81,9 @@ Choosing the Right Class
    * - Large files (>2GB)
      - :class:`BlobStream`
      - Streaming upload
+   * - Large blobs, read back
+     - :class:`BlobReader`
+     - ``db.blob_reader_open(blob_id)`` → ``blob_reader_read`` in pieces
 
 Core Classes
 ------------
@@ -105,6 +108,7 @@ Blob I/O
    :nosignatures:
 
    dsviper.BlobStream
+   dsviper.BlobReader
    dsviper.BlobEncoder
    dsviper.BlobEncoderLayout
    dsviper.BlobView

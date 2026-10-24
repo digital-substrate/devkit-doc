@@ -69,6 +69,46 @@ The engine shipped inside both bindings; `viperVersion()` reports this version.
 Binding- or packaging-only releases are omitted — except a *phantom* version (a runtime
 number minted with no runtime change, from a lockstep bump), listed to explain the gap.
 
+### 1.2.30 — 2026-10-23
+
+**Added**
+
+- **`BlobIdCollector::collectInto`** adds the blob ids of a value or a path to a set, for a caller collecting many into one.
+- **`BlobReader`**: `blobReaderOpen`, `blobReaderRead`, `blobReaderClose` on `Database` and `CommitDatabase` read a blob in pieces through one SQLite handle, linear in its size. An open reader holds a read lock; its destructor releases it.
+- **`VIPER_BUILD_PYTHON`** (CMake option, `OFF` by default): the root build no longer compiles the `dsviper` Python module, so a C++-only consumer needs no Python installed. The wheel turns it on.
+- **`VIPER_BUILD_TOOLS`** (CMake option) replaces `BUILD_TOOLS`, a name a parent project embedding the tree could share by accident. `-DBUILD_TOOLS=OFF` is still honoured.
+
+**Changed**
+
+- **JSON and XML decode a structure only as an encoder writes it (BREAKING)**: a missing field, an empty optional included, an undeclared member, or an XML root naming another type raises (`expected_member`, `unknown_member`).
+- **`AttachmentMutating` is `CommitAttachmentMutating` (BREAKING)**, with its function, its remote and the thirteen `RPCPacketCallAttachmentMutating*` packets: the interface that writes a commit's mutations is Commit's. Each packet keeps its id: nothing changes on the wire.
+- **An xarray finds a position in constant time**, `ValueXArray` and `XArray<T>` alike: building one of 10 000 elements took seconds and now takes milliseconds, and a commit's xarray opcodes replay in linear time.
+- **`diff` writes an xarray by position (BREAKING)**: inserted, removed and changed elements become `XArray_Insert`, `XArray_Remove`, `XArray_Update`, so concurrent edits of one list both survive a merge. A reorder is still written whole.
+- **`DatabaseToCommitDatabaseConverter` is `CommitDatabaseFromDatabaseConverter`, `SQLiteTableCommit` is `CommitSQLiteTable` (BREAKING)**: Commit's files start with `Commit`. The error domain `"SQLiteTableCommitErrors"` follows: `"CommitSQLiteTableErrors"`.
+- **The kernel's helpers keep their Commit functions in `Viper_Commit*` files (BREAKING)**: `StringHelper`, `BlobIdCollector`, `DSMHelper`, the stream and RPC helpers; same names and namespaces, a caller includes the new header.
+- **`ValueOpcode` is `CommitOpcode`, `ValueProgram` is `CommitProgram` (BREAKING)**, with every opcode kind, `CommitOpcodeKey`, `CommitOpcodeType`, its encoder, decoder, reader, writer and helper: the instructions of a commit's program are Commit's. Nothing changes in data or on the wire.
+- **`ValueProcessor` is `CommitProcessor` (BREAKING)**, with `ValueProcessorTrace`, `ValueProcessorTraceOpcode` and `ValueProcessorTraced`: the virtual processor that executes a commit's opcodes is Commit's, and now says so. Nothing changes in data or on the wire.
+- **`Databasing` and `CommitDatabasing` gain `blobReaderOpen`, `blobReaderRead` and `blobReaderClose` (BREAKING)**, pure, as the stream's methods are: an implementation written outside the runtime must add them. A 1.2.30 server refuses the reader's packets.
+
+**Fixed**
+
+- **A transfer into a Database that fails rolls its transaction back**: `DatabaseCopier` and `CommitDatabaseToDatabaseConverter` left it open on the target, which a later `begin_transaction` refused and a `commit` would have landed half-written.
+- **A document nested past 256 levels is refused instead of crashing**: the JSON, XML and binary decoders count each value and embedded type they enter (`NestingErrors`). A chain of anys or a deep embedded type exhausted the stack.
+- **`inTransaction` and `commit` on a closed database raise**, as `beginTransaction` and `rollback` do: they read a closed connection and ended the process.
+- **A blob stream let go of unclosed inside a transaction deletes its rows**: they stayed in the file for good. Outside a transaction they stay, deleting being a mutation.
+- **Copying and converting a database read each blob through one handle**: the cost of a large blob grew with the square of its size.
+- **A blob written in pieces inside a transaction costs what one write costs**: stream and blob writes keep their SQLite handle between pieces, released when the transaction ends. A handle per piece made the cost quadratic in the size.
+- **The end position of an xarray holds no element (BREAKING)**: setting one there is refused by the xarray and by a commit's mutations, and a stored document or commit holding one no longer reads.
+- **An xarray memento no xarray holds is refused** by every decoder and binding: a position listed twice or no end position, an unlisted deleted or element position, two elements at one position. So is a JSON object repeating a key.
+- **A map holding the same key twice is refused by every decoder** — binary, the generated static reader, JSON, XML: no encoder writes one, and the readers kept different entries, so the same bytes read as two maps.
+- **XML `xsi:type="any"` no longer crashes the process**: the decoder refuses it, and a variant holding an `any` is written with an embedded type, so it reads back.
+- **An optional of a void, optional or any keeps its value through JSON and XML (BREAKING)**: a present value is wrapped, `[x]` or one `<item>`, since `null` / `xsi:nil` also mark the empty element. It read back empty before.
+- **A field default is checked at every depth**: an `any`, a `blob`, a `variant` or a non-finite float nested in an optional, a collection or a tuple is refused, as at the top. It did not write back as DSM.
+- **`void` is a return type, nothing else (BREAKING, DSM governance)**: a field, document, parameter, container element, map key or value, tuple or variant member of `void` is refused, by the type factories and by the DSM text.
+- **An XML tuple holds one `<item>` per member**: a missing or extra item is refused. A short tuple decoded before into a value whose binary encoding could not be read back.
+- **A tuple with no member is refused**, as a vec of size zero is: it holds no data and no DSM writes it. `TypeTuple` and the DSM model both refuse it, whichever door builds the definitions.
+- **A vec or mat dimension in DSM is a whole integer**: `vec<float, 2e3>` was read as a vec of 2, and a negative dimension read from XML or JSON became an enormous one. Both are refused.
+
 ### 1.2.29 — 2026-10-10
 
 **Added**
@@ -445,6 +485,28 @@ Initial release.
 
 The PyPI wheel (`pip install dsviper`). Its `PATCH` stream is independent of the
 runtime; each release notes the runtime version it ships.
+
+### 1.2.31 — 2026-10-23
+
+*Ships runtime 1.2.30.*
+
+**Added**
+
+- **`BlobReader`**, and `blob_reader_open`, `blob_reader_read`, `blob_reader_close` on `Database` and `CommitDatabase` (by uuid on `Databasing` and `CommitDatabasing`): a blob read in pieces through one handle, at a cost linear in its size.
+
+**Changed**
+
+- **`json_decode` and `from_xml_string` read a structure only as an encoder writes it (BREAKING)**: a missing field, an empty optional included, an undeclared member, or an XML root naming another type raises.
+- **`AttachmentMutating` is `CommitAttachmentMutating`, `AttachmentMutatingFunction` is `CommitAttachmentMutatingFunction` (BREAKING)**: the interface that writes a commit's mutations is Commit's. `CommitMutableState.attachment_mutating()` keeps its name.
+- **An xarray finds a position in constant time**: building one of 10 000 elements from a list took 3.4 s and now takes 8 ms, and a commit's xarray opcodes replay in linear time.
+- **`diff` writes an xarray by position (BREAKING)**: inserted, removed and changed elements become `XArray_Insert`, `XArray_Remove`, `XArray_Update`, so concurrent edits of one list both survive a merge. A reorder is still written whole.
+- **`DatabaseToCommitDatabaseConverter` is `CommitDatabaseFromDatabaseConverter` (BREAKING)**, beside `CommitDatabaseToDatabaseConverter`: the converter into a Commit database is Commit's.
+- **`ValueOpcode` and its ten kinds are `CommitOpcode*`, `ValueOpcodeKey` is `CommitOpcodeKey`, `ValueProgram` is `CommitProgram` (BREAKING)**: the instructions of a commit's program are Commit's, and now say so.
+- **`ValueProcessorTrace` is `CommitProcessorTrace`, `ValueProcessorTraceOpcode` is `CommitProcessorTraceOpcode` (BREAKING)**: the trace of the processor that executes a commit's opcodes, returned by `CommitStateTraceProgram.trace()`, is Commit's and now says so.
+
+**Fixed**
+
+- **The docstrings and the README say what the calls do**: an undo after a redo is an `Enable` commit, and `reconcile_state` takes a state. What raises, a concept, a club and `loads` are written.
 
 ### 1.2.30 — 2026-10-10
 
@@ -937,6 +999,30 @@ Initial release.
 ## dsviper for Node.js
 
 The npm package `@digitalsubstrate/dsviper`. See {doc}`dsviper-node/index`.
+
+### 1.2.16 — 2026-10-23
+
+*Ships runtime 1.2.30.*
+
+**Added**
+
+- **`BlobReader`**, and `blobReaderOpen`, `blobReaderRead`, `blobReaderClose` on `Database` and `CommitDatabase` (by uuid on `Databasing` and `CommitDatabasing`): a blob read in pieces through one handle. Close it: the garbage collector releases its read lock late.
+
+**Changed**
+
+- **`fromJsonString` and `fromXmlString` read a structure only as an encoder writes it (BREAKING)**: a missing field, an empty optional included, an undeclared member, or an XML root naming another type throws.
+- **`AttachmentMutating` is `CommitAttachmentMutating` (BREAKING)**: the interface that writes a commit's mutations is Commit's. `CommitMutableState.attachmentMutating()` keeps its name.
+- **An xarray finds a position in constant time**: building one of 10 000 elements from a list took 3.4 s and now takes 8 ms, and a commit's xarray opcodes replay in linear time.
+- **`diff` writes an xarray by position (BREAKING)**: inserted, removed and changed elements become `XArray_Insert`, `XArray_Remove`, `XArray_Update`, so concurrent edits of one list both survive a merge. A reorder is still written whole.
+- **`DatabaseToCommitDatabaseConverter` is `CommitDatabaseFromDatabaseConverter` (BREAKING)**, beside `CommitDatabaseToDatabaseConverter`: the converter into a Commit database is Commit's.
+- **`ValueOpcode` and its ten kinds are `CommitOpcode*`, `ValueOpcodeKey` is `CommitOpcodeKey`, `ValueProgram` is `CommitProgram` (BREAKING)**: the instructions of a commit's program are Commit's, and now say so.
+- **`ValueProcessorTrace` is `CommitProcessorTrace`, `ValueProcessorTraceOpcode` is `CommitProcessorTraceOpcode` (BREAKING)**: the trace of the processor that executes a commit's opcodes, returned by `CommitStateTraceProgram.trace()`, is Commit's and now says so.
+
+**Fixed**
+
+- **The JSDoc and the README say what the calls do**: an undo after a redo is an `Enable` commit, and ids compare with `equals()`. What throws, a concept, a club and `loads` are written.
+- **`new ValueOptional(type, optional)` and `new ValueTuple(type, tuple)` refuse a value of another type**, as Python does; they returned a copy of the given value, typed as it was, not as asked.
+- **`new ValueAny(any)` copies the given any** instead of wrapping it in a second one, as Python does.
 
 ### 1.2.15 — 2026-10-10
 

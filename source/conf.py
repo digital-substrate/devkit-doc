@@ -263,6 +263,13 @@ def _guarded_depart_sig_parameter(self, node):
 _LaTeXTranslator._depart_sig_parameter = _guarded_depart_sig_parameter
 
 
+# -- Link check --------------------------------------------------------------
+# npm's website answers 403 to non-browser clients, so its package pages
+# cannot be checked. The package itself is checked on every build: the
+# bindings check installs it from the npm registry.
+linkcheck_ignore = [r'https://www\.npmjs\.com/']
+
+
 # -- Build hooks -------------------------------------------------------------
 
 def setup(app):

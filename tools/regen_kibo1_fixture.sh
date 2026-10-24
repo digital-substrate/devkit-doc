@@ -12,7 +12,7 @@
 # KIBO_JAR and KIBO_TEMPLATES name kibo 1 and the 1.2 pack (dsm_util refuses a
 # kibo 2 jar or pack); without them, dsm_util looks in sibling checkouts, which
 # must then be on the 1.2 line. For example, from a DevKit:
-#   KIBO_JAR=<devkit>/kibo-1/tools/kibo-1.2.13.jar KIBO_TEMPLATES=<devkit>/kibo-1/templates
+#   KIBO_JAR=<devkit>/kibo-1/tools/kibo-1.2.14.jar KIBO_TEMPLATES=<devkit>/kibo-1/templates
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"        # devkit-doc/

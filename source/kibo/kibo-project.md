@@ -67,7 +67,7 @@ features = ["TestApp"]
 output = "cpp/generated"
 
 [target.python]
-features = ["Base", "Pool", "Wheel"]
+features = ["DatabaseAttachments", "Pool", "Wheel"]
 output = "python/generated"
 clean = true                         # optional: empty the sources directory first
 validate = false                     # optional: skip the pack's validation of this target
@@ -82,7 +82,7 @@ several places names each target for what it produces, and states its language:
 ```toml
 [target.infrastructure]
 language = "cpp"
-features = ["Base", "Attachments", "Pool"]
+features = ["Base", "CommitAttachments", "Pool", "AttachmentPool"]
 output = "src/rei"
 
 [target.client]                      # the pool's client side, for another binary
@@ -93,7 +93,7 @@ output = "client/generated"
 
 [target.scripts]
 language = "python"
-features = ["Base", "Pool"]
+features = ["Base", "CommitAttachments", "Pool", "AttachmentPool"]
 output = "RaptorEditor/RaptorEditor/Scripts"
 ```
 

@@ -62,7 +62,8 @@ dsviper-ge/
 │   ├── containers.py        # One class per container shape the model uses
 │   ├── graph/               # The DSM namespace Graph
 │   │   ├── data.py          # Concept keys, structures, their runtime ids
-│   │   └── attachments.py   # One class per concept, one accessor per attachment
+│   │   ├── commit_attachments.py  # The attachments over a Commit state: one class per concept
+│   │   └── fields.py, paths.py    # Field names and paths, for the field operations
 │   ├── resources.py         # Embedded DSM definitions
 │   └── _codegen/            # The runtime the generated package carries
 ├── ge/                      # Hand-written business logic
@@ -204,9 +205,9 @@ way around.
 ## Generated data — `gei/`
 
 `gei/` is the Kibo output for the Python target, generated with kibo 2 and the
-kibo-template-viper 2.0 pack. `kibo.toml` at the root of the repository declares it — the
-model's definitions, the infrastructure name `gei`, the pack's line `2` and the `Base`
-feature — and [kibo-project](../kibo/kibo-project.md) regenerates it after a model
+kibo-template-viper 2.1 pack. `kibo.toml` at the root of the repository declares it — the
+model's definitions, the infrastructure name `gei`, the pack's line `2` and the `Base` and
+`CommitAttachments` features, the usage of an editor whose document is a Commit database — and [kibo-project](../kibo/kibo-project.md) regenerates it after a model
 change:
 
 ```bash
@@ -218,7 +219,7 @@ It is never edited by hand. What the rest of the app consumes:
 | Name                      | What it is                                                      |
 |---------------------------|-----------------------------------------------------------------|
 | `gei.graph`               | The DSM namespace `Graph`: keys (`graph.VertexKey`), structures (`graph.Position`) |
-| `gei.graph.attachments`   | The attachments, by concept: `attachments.Vertex.visual_attributes.set(…)` |
+| `gei.graph.commit_attachments` | The attachments over a Commit state, by concept: `attachments.Vertex.visual_attributes.set(…)`, imported as `attachments` |
 | `gei.containers`          | One class per container shape: `containers.Set_of_Graph_VertexKey` |
 | `gei.definitions()`       | The model's definitions, loaded into the database               |
 

@@ -50,7 +50,7 @@ A project states its generation once, in a ``kibo.toml``:
    output = "python/generated"
 
    [target.cpp]
-   features = ["Base", "Attachments"]
+   features = ["Base", "DatabaseAttachments"]
    output = "cpp/generated"
 
 .. code-block:: bash

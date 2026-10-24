@@ -173,7 +173,8 @@ SpinBox {
 ```
 
 The body of the lambda is **plain Python** that calls into `ge/` and
-the generated `gei.graph.attachments` API — exactly as in dsviper-ge:
+the generated `gei.graph.commit_attachments` API, imported as `attachments` — exactly as in
+dsviper-ge:
 `attachments.Vertex.visual_attributes.set_value` is the field operation `set_value` of
 the attachment `visual_attributes`, keyed on the concept `Vertex`. The only
 difference is the firing path: QML ➔ Slot ➔ dispatch ➔ business logic.
@@ -320,7 +321,8 @@ in one direction.
 ## Generated data — `gei/`
 
 `graph_editor/gei/` is the Kibo Python output for the Graph DSM model, generated with
-kibo 2 and the kibo-template-viper 2.0 pack — the same package as dsviper-ge's. The
+kibo 2 and the kibo-template-viper 2.1 pack, with the `Base` and `CommitAttachments`
+features — the same package as dsviper-ge's. The
 `kibo.toml` at the root of the repository declares it, with `output = "graph_editor"`,
 and [kibo-project](../kibo/kibo-project.md) regenerates it after a model change
 (`python3 ../kibo-project/kibo_project.py generate`):
@@ -328,7 +330,7 @@ and [kibo-project](../kibo/kibo-project.md) regenerates it after a model change
 | Name                      | What it is                                                      |
 |---------------------------|-----------------------------------------------------------------|
 | `gei.graph`               | The DSM namespace `Graph`: keys (`graph.VertexKey`), structures (`graph.Color`) |
-| `gei.graph.attachments`   | The attachments, by concept: `attachments.Vertex.visual_attributes.set_color(…)` |
+| `gei.graph.commit_attachments` | The attachments over a Commit state, by concept: `attachments.Vertex.visual_attributes.set_color(…)`, imported as `attachments` |
 | `gei.containers`          | One class per container shape: `containers.Set_of_Graph_VertexKey` |
 | `gei.definitions()`       | The model's definitions, loaded into the database               |
 | `gei/resources.py`        | The embedded definitions `definitions()` decodes                |

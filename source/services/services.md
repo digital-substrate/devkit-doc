@@ -44,7 +44,7 @@ string  randomString(uint32 size);
 
 Groups functions that operate inside a stateful context: the state the
 client passes at call time, read through an `AttachmentGetting`, and
-written through an `CommitAttachmentMutating` by the functions declared
+written through a `CommitAttachmentMutating` by the functions declared
 `mutable`.
 
 ```dsm
@@ -57,7 +57,7 @@ optional<key<Player>> hasPlayer(string nickname);
 
 * **Stateful** — each call takes a state passed by the client at call
   time.
-* **`mutable`** — a function marked `mutable` in the DSM takes an
+* **`mutable`** — a function marked `mutable` in the DSM takes a
   `CommitAttachmentMutating` and may write; a function without it
   (`hasPlayer` above) takes an `AttachmentGetting` and only reads.
 * **`AttachmentGetting` and `CommitAttachmentMutating` are the protocol**,

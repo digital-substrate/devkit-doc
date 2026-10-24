@@ -294,7 +294,7 @@ only `dispatch` writes to the DAG.
 ## Business logic — `ge/`
 
 Identical role and almost identical code to dsviper-ge: pure-Python functions
-taking an `CommitAttachmentMutating` plus the keys/values they need, returning
+taking a `CommitAttachmentMutating` plus the keys/values they need, returning
 the keys they create.
 
 ```python

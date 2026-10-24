@@ -298,7 +298,7 @@ state = CommitMutableState(CommitStateBuilder.state(db, db.last_commit_id()))
 
 ### Write — through `attachment_mutating()`, then commit
 
-Setters take an `CommitAttachmentMutating`; nothing is persisted until you commit the
+Setters take a `CommitAttachmentMutating`; nothing is persisted until you commit the
 state. Here is the full loop against a fresh in-memory database — a real app
 opens a `.cdb` instead, but the shape is identical (the generated `definitions`
 module seeds the schema):

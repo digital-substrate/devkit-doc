@@ -42,7 +42,7 @@ CLIENT                                               SERVER
 ```
 
 On the server, the `mutating` parameter passed to the pool function
-is an `CommitAttachmentMutatingRemote` — a proxy that forwards every
+is a `CommitAttachmentMutatingRemote` — a proxy that forwards every
 operation to the client. The bridge code that implements the pool
 method does not know it is talking to a remote state:
 
@@ -66,7 +66,7 @@ PlayerKey create(std::shared_ptr<Viper::CommitAttachmentMutating> const & mutati
 ```
 
 The Viper RPC layer defines fifteen callback packet types covering
-every read and mutation operation an `CommitAttachmentMutating` can
+every read and mutation operation a `CommitAttachmentMutating` can
 perform — three reads (`Keys`, `Has`, `Get`) and twelve mutations
 (`Set`, `Diff`, `Update` on documents; `UnionInSet`, `SubtractInSet`
 on sets; map and ordered-array mutations).
@@ -76,7 +76,7 @@ on sets; map and ordered-array mutations).
 The Remote-Local pattern looks dangerous at first read — the server
 sends commands that mutate client state. The design is **inherently
 safe at the state-ownership level** because the server has no handle on
-the client's authoritative state. Mutations land in an `CommitAttachmentMutating` *context* owned by
+the client's authoritative state. Mutations land in a `CommitAttachmentMutating` *context* owned by
 the client, isolated from the model the client treats as ground
 truth. The client alone decides whether — and when — to integrate
 that context back into its authoritative state.

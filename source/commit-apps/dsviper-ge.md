@@ -140,7 +140,7 @@ See `dsviper-ge/ge/context.py` for the full implementation.
 ## The dispatch pattern
 
 Every UI action that mutates the model goes through one entry point:
-`store.dispatch(label, callable)`. The callable receives an
+`store.dispatch(label, callable)`. The callable receives a
 `CommitAttachmentMutating` and applies all mutations for this transaction. After
 the lambda returns, the store commits the mutations and notifies the UI.
 
@@ -172,7 +172,7 @@ not implementation steps.
 ## Business logic — `ge/`
 
 `ge/` is hand-written Python organised by functional domain. Each module
-exposes pure functions taking an `CommitAttachmentMutating` plus the keys/values
+exposes pure functions taking a `CommitAttachmentMutating` plus the keys/values
 they need to operate on, and returns the keys they create. They are
 trivially unit-testable in isolation.
 

@@ -26,7 +26,7 @@ them return. So the test is a diff in which **every difference has a reason on t
 java -jar kibo-1.2.x.jar -c <target> -n <ns> -d model.dsm.json -t templates/ -o before/
 
 # after, with kibo 2 and your migrated templates
-java -jar kibo-2.0.0.jar -c <target> -n <ns> -d model.dsm.json -t templates/ -o after/
+java -jar kibo-2.1.0.jar -c <target> -n <ns> -d model.dsm.json -t templates/ -o after/
 
 # every generated file names the jar that produced it, so that one line differs
 diff -r -I 'by kibo-[0-9.]*\.jar' before/ after/
@@ -180,7 +180,7 @@ The code the template emits then moves as hand-written code does
 ([Migrating application code](application.md)), except that the template builds each name
 from the model. In the Python package kibo-template-viper 2 generates:
 
-| The code names | 1.2 | A template writes, in 2.0 |
+| The code names | 1.2 | A template writes, in 2.1 |
 |---|---|---|
 | a unit's types, from a module at the package root | `from .data import *` | `from . import <u.name;format="snake">`, one import per namespace (`<m.nameSpaces:{u\|…}>`). A relative import does not depend on the package's name. |
 | a type, in a type position | `<s.pythonType.type>` (`Test_StructureS`) | `<s.bindingType.qualified>` (`test.StructureS`) from outside a unit's module, `.annotation` inside it. `bindingType.type` of an entity is a flat name that designates no class. |
@@ -188,7 +188,7 @@ from the model. In the Python package kibo-template-viper 2 generates:
 | `any` | `dsviper.ValueAny` | `AnyValue`, as `.annotation` writes it |
 | `AnyConceptKey`, `Key` | from `.data` | `from ._codegen import AnyConceptKey, Key` |
 | an entity's runtime id | `definitions.RuntimeIds.<pythonType.type>` | the constant of its unit: `<c.namespace;format="snake">.<c.name;format="usnake"><if(c.nameIsUpperSnake)>_ID<endif>` |
-| an attachment | `value_type.attachment_<ns>_<id>()`, `<ns>_<concept>_<att>_get(…)` | `<a.namespace;format="snake">.attachments.<a.conceptScope>.<a.name;format="snake">`, with `get`, `set`, `keys`, `diff_keys`, `runtime_id`, `descriptor`; import the unit's attachments module by its path (`from .<unit> import attachments`) |
+| an attachment | `value_type.attachment_<ns>_<id>()`, `<ns>_<concept>_<att>_get(…)` | `<a.namespace;format="snake">.commit_attachments.<a.conceptScope>.<a.name;format="snake">` over a Commit state (`database_attachments` over a `Database`, `reads` to read either), with `get`, `set`, `keys`, `diff_keys`, `runtime_id`, `descriptor`; import the module of the usage by its path (`from .<unit> import commit_attachments`) |
 | the runtime value of a proxy | `p.vpr_value` | `p.unwrap_value()` |
 
 Two consequences of the validation:

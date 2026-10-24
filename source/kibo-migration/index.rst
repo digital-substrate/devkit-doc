@@ -2,7 +2,7 @@ Migrating from kibo 1.2
 =======================
 
 A project generated with kibo 1.2 and the kibo-template-viper 1.2 pack moves to
-kibo 2 and kibo-template-viper 2.0 in up to three steps. The DSM model, the
+kibo 2 and kibo-template-viper 2.1 in up to three steps. The DSM model, the
 runtime and the databases do not move: only the generator, the code it
 generates, and the code written against that code.
 
@@ -13,7 +13,7 @@ generates, and the code written against that code.
    are rewritten for Template Model 2. Only a project with templates of its own
    takes this step; the first-party pack is already migrated.
 3. :doc:`application` — the code that calls the generated packages moves to
-   their 2.0 surface, in Python, TypeScript and C++.
+   their 2.1 surface, in Python, TypeScript and C++.
 
 Do them in this order, each as a change of its own: the generation first, since
 the other two are checked against what it generates. One exception: a project

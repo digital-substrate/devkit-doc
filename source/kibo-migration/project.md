@@ -58,28 +58,30 @@ package is imported by.
 ## From templates to features
 
 kibo 1.2 rendered template directories; kibo 2 selects **features**, and a feature brings
-the features it requires (`Attachments` brings `Paths`, which brings `Fields`). Some 1.2
-directories merged, others are gone because the runtime now covers them.
+the features it requires (`CommitAttachments` brings `Paths`, which brings `Fields`). Some
+1.2 directories merged, others are gone because the runtime now covers them.
 
 | kibo 1.2 template directory | kibo 2 feature |
 |---|---|
 | C++ `Model`, `Data`, `ValueType` | `Base` (the field names and paths of `Model` are `Fields` and `Paths`) |
-| C++ `Attachments` | `Attachments` |
-| C++ `FunctionPool`, `AttachmentFunctionPool` | `Pool` (renders nothing for a model that declares no pool) |
-| C++ `FunctionPoolRemote`, `AttachmentFunctionPoolRemote` | `PoolRemote` |
+| C++ `Attachments` | `CommitAttachments` |
+| C++ `FunctionPool`, `AttachmentFunctionPool` | `Pool`, `AttachmentPool` (each renders nothing for a model that declares no such pool) |
+| C++ `FunctionPoolRemote`, `AttachmentFunctionPoolRemote` | `PoolRemote`, `AttachmentPoolRemote` |
 | C++ `Stream`, `ValueCodec` | none: the runtime's static layer, through the codec `Base` generates |
 | C++ `Json`, `ValueHasher` | none: JSON, XML and a hexdigest are one runtime call on what `codec::encode` returns |
-| C++ `Database` | none: `Viper::Database`; the attachments take a database as well as a state |
-| C++ `AttachmentFunctionPool_Attachments` | none: the generated attachments, or `Definitions.inject()` with an `CommitAttachmentMutating` |
+| C++ `Database` | `DatabaseAttachments`, the attachments over a `Viper::Database` |
+| C++ `AttachmentFunctionPool_Attachments` | none: the generated attachments, or `Definitions.inject()` with a `CommitAttachmentMutating` |
 | C++ `Python` | none: `Definitions.inject()` computes the same constants at run time |
 | C++ `Test`, `TestApp` | none: they tested the generator. A project that rendered them keeps them as its own templates (below) |
-| Python `package` | `Base` and `Attachments`; `Pool` if the model declares pools |
+| Python `package` | `Base` and the usages it used: `CommitAttachments` for `attachments.py`, `DatabaseAttachments` for `database_attachments.py`; `Pool`, `PoolRemote`, `AttachmentPool`, `AttachmentPoolRemote` for its four pool modules |
 | Python `wheel/pyproject.toml.stg` | `Wheel` |
-| TypeScript `typescript` | `Base` and `Attachments`; `Pool` if the model declares pools |
+| TypeScript `typescript` | `Base` and the usages it used, as Python; `PoolRemote`, `AttachmentPoolRemote` for its pool remotes |
 | TypeScript `typescript/project` | `Package` |
 
 The 1.2 Python and TypeScript packages held the attachments and pools of every model; in
-kibo 2 they are features, so a project that used them names them. The full list of features
+kibo 2 they are features, so a project that used them names them. kibo 2 adds a third usage
+1.2 did not have, `Reads`: reading only, over either database, for a library that
+applications of both kinds use. The full list of features
 and what each generates is in
 [kibo-template-viper features](../kibo-template-viper/features.md).
 
@@ -104,7 +106,7 @@ templates/
     "Test": {
       "doc": "What it takes to put a unit to the test.",
       "templates": ["test.cpp.stg", "test.hpp.stg"],
-      "requires": ["Base", "Attachments"]
+      "requires": ["Base", "CommitAttachments"]
     },
     "TestApp": {
       "doc": "The programme that runs the test over the whole model.",
@@ -194,7 +196,7 @@ manifests = ["templates/features.json"]
 
 [target.cpp]
 infrastructure = "Features"
-features = ["Base", "Attachments", "Pool", "Test"]
+features = ["Base", "CommitAttachments", "DatabaseAttachments", "Pool", "Test"]
 output = "Features"
 
 [target.app]
@@ -205,16 +207,16 @@ with_requirements = false
 output = "."
 
 [target.python]
-features = ["Base", "Attachments", "Pool", "Wheel"]
+features = ["Base", "CommitAttachments", "DatabaseAttachments", "Pool", "PoolRemote", "Wheel"]
 output = "python"
 
 [target.typescript]
-features = ["Base", "Attachments", "Pool", "Package"]
+features = ["Base", "CommitAttachments", "DatabaseAttachments", "PoolRemote", "Package"]
 output = "typescript/features"
 ```
 
-`Stream`, `Json`, `Database`, `ValueCodec`, `ValueHasher` and
-`AttachmentFunctionPool_Attachments` have no line: the runtime covers them. `[target.cpp]`
+`Stream`, `Json`, `ValueCodec`, `ValueHasher` and `AttachmentFunctionPool_Attachments` have no
+line: the runtime covers them; `Database` is `DatabaseAttachments`. `[target.cpp]`
 renders `Pool` and `Test`, which `TestApp` requires: a target with `with_requirements = false`
 is refused unless another target of the same language and infrastructure renders them.
 
@@ -230,7 +232,7 @@ infrastructure = "model"
 templates = "2"
 
 [target.python]
-features = ["Base", "Attachments", "Wheel"]
+features = ["Base", "CommitAttachments", "DatabaseAttachments", "Wheel"]
 output = "."
 ```
 
@@ -238,7 +240,7 @@ For `dsm_util.py create_node_package model.dsm`: the package root was `./model/`
 
 ```toml
 [target.typescript]
-features = ["Base", "Attachments", "Package"]
+features = ["Base", "CommitAttachments", "DatabaseAttachments", "Package"]
 output = "model"
 ```
 

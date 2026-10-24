@@ -39,7 +39,7 @@ infrastructure = "model"
 templates = "2"
 
 [target.python]
-features = ["Base", "Attachments"]
+features = ["Base", "DatabaseAttachments", "CommitAttachments", "Reads"]
 output = "generated"
 TOML
 python3 "$tool" generate "$work/kibo.toml"

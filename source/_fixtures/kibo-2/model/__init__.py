@@ -1,27 +1,30 @@
-# Generated from model.dsm.json by kibo-2.0.0.jar. Do not edit by hand.
-# Templates: kibo-template-viper 2.0.0 (MIT), Template Model 2.
-# Runtime: this file imports `dsviper` >=1.2.29 <1.3.0,
+# Generated from model.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
+# Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
+# Runtime: this file imports `dsviper` >=1.2.31 <1.3.0,
 # distributed under LicenseRef-DigitalSubstrate-Commercial-1.2.
 # Commercial use requires a Commercial Licence from Digital Substrate.
 
 """The model model, generated over dsviper.
 
 Each DSM namespace is a module holding its structures, enumerations and keys:
-`model.tuto`, `model.studio`. Its attachments,
-rendered with the Attachments feature, are a submodule imported by its path, `<unit>.attachments`.
+`model.tuto`, `model.studio`. Its attachments are
+a submodule per usage, imported by its path: `<unit>.database_attachments` over a
+dsviper.Database (the DatabaseAttachments feature), `<unit>.commit_attachments` over a Commit
+state (the CommitAttachments feature), `<unit>.reads` over an AttachmentGetting from either,
+reading only (the Reads feature).
 `containers` holds one class per container shape the model uses, in a structure, an
 attachment or a pool; another shape is built with the runtime, from Viper values:
 `dsviper.Value.create(dsviper.TypeSet(model.studio.AdminKey.type()), [k.unwrap_value() for k in keys])`.
 `definitions()` is the model.
 
 A document is stored in a dsviper database that knows the model, and read and written
-through an attachment, given the database or a state:
+through an attachment; over a Database:
 
-    import model.studio.attachments
-    db = dsviper.Database.create_in_memory()     # a CommitDatabase keeps every commit
+    import model.studio.database_attachments
+    db = dsviper.Database.create_in_memory()
     db.extend_definitions(model.definitions())
     db.begin_transaction()
-    model.studio.attachments.Member.profile.set(db, key, document)
+    model.studio.database_attachments.Member.profile.set(db, key, document)
     db.commit()
 
 A generated object is a box around a Viper value: `p.unwrap_value()` gives it, and
@@ -40,9 +43,9 @@ import zlib as _zlib
 import dsviper as _dsviper
 
 from . import resources
-from ._codegen import AnyConceptKey, AnyValue, AttachmentProxy, Key
+from ._codegen import AnyConceptKey, AnyValue, AttachmentBase, Key
 
-__all__ = ["AnyConceptKey", "AnyValue", "AttachmentProxy", "Key", "containers", "definitions", "tuto", "studio"]
+__all__ = ["AnyConceptKey", "AnyValue", "AttachmentBase", "Key", "containers", "definitions", "tuto", "studio"]
 
 @_functools.cache
 def definitions() -> _dsviper.DefinitionsConst:

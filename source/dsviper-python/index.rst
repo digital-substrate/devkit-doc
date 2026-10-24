@@ -43,7 +43,7 @@ Open a commit database, write a typed value, commit:
    >>> from dsviper import CommitDatabase, CommitStateBuilder, CommitMutableState
    >>> import model
    >>> from model import tuto
-   >>> import model.tuto.attachments
+   >>> import model.tuto.commit_attachments
 
    >>> db = CommitDatabase.create_in_memory()
    >>> _ = db.extend_definitions(model.definitions())
@@ -52,7 +52,7 @@ Open a commit database, write a typed value, commit:
    >>> login = tuto.Login(nickname="alice")
 
    >>> state = CommitMutableState(CommitStateBuilder.initial_state(db))
-   >>> tuto.attachments.User.login.set(state.attachment_mutating(), key, login)
+   >>> tuto.commit_attachments.User.login.set(state.attachment_mutating(), key, login)
    >>> commit_id = db.commit_mutations("Add user", state)
 
 The ``model`` package above is a generated package — the

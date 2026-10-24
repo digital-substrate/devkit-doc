@@ -80,9 +80,13 @@ Which files are rendered depends on the features a project selects:
 | `Base` | `<ns>_<unit>_data`, `_model`, `_codec`, `<ns>_codec`, `<ns>_any_concept`, `<ns>_resources` | structures, enumerations, keys; their identity in the definitions; the codec to a `Viper::Value` |
 | `Fields` | `<ns>_<unit>_fields` | every field's name (`fields::S::f`), for code that goes through the dynamic API |
 | `Paths` | `<ns>_<unit>_paths` | every field's path (`paths::S::f()`); requires `Fields` |
-| `Attachments` | `<ns>_<unit>_attachments` | one scope per attachment, its operations; requires `Paths` |
+| `DatabaseAttachments` | `<ns>_<unit>_database_attachments` | one scope per attachment, its operations over a `Viper::Database` |
+| `CommitAttachments` | `<ns>_<unit>_commit_attachments` | one scope per attachment, its operations over a Commit state; requires `Paths` |
+| `Reads` | `<ns>_<unit>_reads` | one scope per attachment, reading only, over a `Viper::AttachmentGetting` |
 | `Pool` | `<ns>_<pool>_pool` | the functions an application implements, and the pool it exposes |
 | `PoolRemote` | `<ns>_<pool>_remote` | the same pool, called through a service |
+| `AttachmentPool` | `<ns>_<pool>_attachment_pool` | an attachment function pool, as `Pool`; requires `CommitAttachments` |
+| `AttachmentPoolRemote` | `<ns>_<pool>_attachment_remote` | the same, called through a service; requires `CommitAttachments` |
 
 Every file starts with a header naming the generator, the templates and the runtime, and
 says *Do not edit by hand*: it is a build artifact, regenerated on every model change. A
@@ -92,7 +96,9 @@ The examples below include:
 
 ```cpp
 #include "features_codec.hpp"              // the codec, for every namespace of the model
-#include "features_demo_attachments.hpp"
+#include "features_demo_database_attachments.hpp"
+#include "features_demo_commit_attachments.hpp"
+#include "features_demo_reads.hpp"
 #include "Viper_CommitDatabase.hpp"
 #include "Viper_CommitMutableState.hpp"
 #include "Viper_CommitState.hpp"
@@ -195,42 +201,48 @@ A narrowing answers `std::nullopt` when the instance is not one of the target co
 
 ## Attachments
 
-An attachment is a scope, `<ns>::<unit>::attachments::<Concept>::<attachment>`:
+Viper has two databases that share nothing, and an attachment is generated once per usage,
+each a scope `<ns>::<unit>::<usage>::<Concept>::<attachment>` with only that usage's
+operations:
 
-- `get`, `has`, `keys` take any `std::shared_ptr<Viper::AttachmentGetting>` — a
-  `Viper::Database`, a `Viper::CommitState`, a `Viper::CommitMutableState` are ones;
-- `set`, `diff` and the field operations take a `Viper::CommitAttachmentMutating`;
-- `set` and `del` also take a `Viper::Database`, inside a transaction.
+| Usage | Over | Operations |
+|---|---|---|
+| `database_attachments` | a `Viper::Database` | `keys`, `has`, `get`; `set`, `del` inside a transaction |
+| `commit_attachments` | a Commit state | `keys`, `has`, `get` over a `Viper::AttachmentGetting`; `set`, `diff` and the field operations over a `Viper::CommitAttachmentMutating` |
+| `reads` | a `Viper::AttachmentGetting`, a `Viper::Database` or a Commit state | `keys`, `has`, `get` |
 
 `runtimeId` is the attachment's runtime id, a constant, and `descriptor()` the runtime's
-`Viper::Attachment`.
+`Viper::Attachment`; both are the attachment's, whatever the usage.
 
 On a `Viper::Database`, extended with the model once:
 
 ```cpp
-namespace properties = demo::attachments::ConceptA::properties;
+namespace stored = demo::database_attachments::ConceptA::properties;
 
 auto const db{Viper::Database::createInMemory()};
 db->extendDefinitions(codec::definitions());
 auto const key{demo::ConceptAKey::create()};
 
 db->beginTransaction(Viper::DatabaseTransactionMode::Deferred);
-properties::set(db, key, demo::StructureV{});
+stored::set(db, key, demo::StructureV{});
 db->commit();
 
-std::optional<demo::StructureV> const document{properties::get(db, key)};
-std::set<demo::ConceptAKey> const stored{properties::keys(db)};
+std::optional<demo::StructureV> const document{stored::get(db, key)};
+std::set<demo::ConceptAKey> const held{stored::keys(db)};
 
 db->beginTransaction(Viper::DatabaseTransactionMode::Deferred);
-properties::del(db, key);
+stored::del(db, key);
 db->commit();
 ```
 
-On a `Viper::CommitDatabase`, the writes go to a `Viper::CommitMutableState` — built from
-`CommitStateBuilder::initialState(db)` for the first commit, `CommitStateBuilder::state(db,
-commitId)` to carry on — and are stored once it is committed:
+On a `Viper::CommitDatabase`, through `commit_attachments`, the writes go to a
+`Viper::CommitMutableState` — built from `CommitStateBuilder::initialState(db)` for the first
+commit, `CommitStateBuilder::state(db, commitId)` to carry on — and are stored once it is
+committed:
 
 ```cpp
+namespace properties = demo::commit_attachments::ConceptA::properties;
+
 auto const cdb{Viper::CommitDatabase::createInMemory()};
 cdb->extendDefinitions(codec::definitions());
 
@@ -265,6 +277,27 @@ store->undo();
 
 The commit model itself — heads, history, merges — is the {doc}`../commit/index`
 subsystem's.
+
+Code that reads documents without knowing which database holds them — a library that
+applications of both kinds compile — reads through `reads`, over a
+`Viper::AttachmentGetting`:
+
+```cpp
+std::string firstString(std::shared_ptr<Viper::AttachmentGetting> const & getting,
+                        demo::ConceptAKey const & key) {
+    auto const document{demo::reads::ConceptA::properties::get(getting, key)};
+    return document ? document->f_string : std::string{};
+}
+
+firstString(db, key);                                         // a Viper::Database
+firstString(Viper::CommitStateBuilder::state(cdb, v2), key);  // a Commit state
+```
+
+A library does not choose a usage for the applications that use it: it reads through
+`reads`, which each application asks for beside its own usage, in its own package. The
+laboratory's [`consumers`](https://github.com/digital-substrate/devkit-codegen-test/tree/main/consumers)
+site renders the three shapes side by side — a Commit application, a Database application,
+and a library both compile — and checks that each gets its usage and nothing of the other.
 
 ## Pools
 
@@ -304,13 +337,14 @@ std::shared_ptr<Viper::FunctionPool> const exposed{service::tools::pool()};
 
 With the `PoolRemote` feature, a client calls the same pool through a service, with
 `Remote` over a `Viper::ServiceRemote`; it links without the functions only a server
-implements. An attachment function takes an `CommitAttachmentMutating` when it is `mutable`, an
+implements. With the `AttachmentPoolRemote` feature, an attachment function pool is called
+the same way; a function takes a `CommitAttachmentMutating` when it is `mutable`, an
 `AttachmentGetting` when it only reads:
 
 ```cpp
 #include "service_codec.hpp"
 #include "service_tools_remote.hpp"
-#include "service_player_model_remote.hpp"
+#include "service_player_model_attachment_remote.hpp"
 #include "Viper_CommitMutableState.hpp"
 #include "Viper_CommitState.hpp"
 

@@ -79,26 +79,32 @@ features/
     ├── containers.ts            ← one class per container shape the model uses
     ├── demo/                    ← one directory per DSM namespace: Demo is demo
     │   ├── data.ts              ← structures, enumerations, keys, and their runtime ids
-    │   └── attachments.ts       ← one class per concept, one accessor per attachment
-    ├── pools.ts, <pool>/        ← the function pools (the Pool feature)
+    │   ├── database_attachments.ts ← the attachments over a Database: one class per concept,
+    │   │                              one accessor per attachment
+    │   ├── commit_attachments.ts   ← the same, over a Commit state
+    │   └── fields.ts, paths.ts  ← the field names and paths a field operation writes through
+    ├── pools.ts, attachment_pools.ts, <pool>/
+    │                            ← the pools a client calls (PoolRemote, AttachmentPoolRemote)
     ├── _codegen/                ← the runtime every generated package carries
     └── resources.ts             ← the model's definitions, embedded
 ```
 
 Every file starts with a header naming the generator, the templates and the runtime range
-(`@digitalsubstrate/dsviper >=1.2.14 <1.3.0`), and says *Do not edit by hand*: the package
+(`@digitalsubstrate/dsviper >=1.2.16 <1.3.0`), and says *Do not edit by hand*: the package
 is a build artifact, regenerated on every model change. A defect in it is fixed in the DSM
 model or in the templates, never in the output.
 
 The entry point exports the units, the containers and the model's definitions; the package
-also exports every unit directory (`features/demo`), each unit's attachments
-(`features/demo/attachments`, the `Attachments` feature) and the pools (`features/pools`):
+also exports every unit directory (`features/demo`), each unit's attachments, one module per
+usage (`features/demo/database_attachments`, `features/demo/commit_attachments`), and the
+pools (`features/pools`, `features/attachment_pools`):
 
 ```ts
 import dsviper from "@digitalsubstrate/dsviper";
 import { definitions, demo, AnyConceptKey, Vector_of_uint8, Set_of_Demo_StructureS,
          Set_of_Demo_ConceptBKey, Set_of_uint8, XArray_of_uint8 } from "features";
-import * as attachments from "features/demo/attachments";
+import * as database_attachments from "features/demo/database_attachments";
+import * as commit_attachments from "features/demo/commit_attachments";
 
 const defs: dsviper.DefinitionsConst = definitions();   // the model, decoded once
 ```
@@ -179,9 +185,9 @@ const store = dsviper.Database.createInMemory();  // Database.create(path) on di
 store.extendDefinitions(definitions());
 const owner = demo.ConceptAKey.create();
 store.beginTransaction();
-attachments.ConceptA.properties.set(store, owner, new demo.StructureV({ f_string: "hello" }));
+database_attachments.ConceptA.properties.set(store, owner, new demo.StructureV({ f_string: "hello" }));
 store.commit();
-attachments.ConceptA.properties.get(store, owner).unwrap().f_string;   // "hello"
+database_attachments.ConceptA.properties.get(store, owner).unwrap().f_string;   // "hello"
 ```
 
 [Attachments and stores](#attachments-and-stores) covers the rest: reading, deleting,
@@ -507,27 +513,36 @@ parents.has(c.toParentKey());                                     // true
 
 ## Attachments and stores
 
-Data does not live in a key: it is attached to it. An attachment is reached through its
-unit's attachments module, imported by its path (`import * as attachments from
-"<package>/<unit>/attachments"`; the unit does not re-export it), and the concept it is keyed
-on, `attachments.<Concept>.<attachment>`; each operation takes the store it acts on:
+Data does not live in a key: it is attached to it. Viper has two databases that share
+nothing, and an attachment is generated once per usage, in a module of its own, with only the
+operations that usage has:
+
+| Module | Feature | Over | Operations |
+|---|---|---|---|
+| `<package>/<unit>/database_attachments` | `DatabaseAttachments` | a `dsviper.Database` | `keys`, `has`, `get`, `enumerate`, `set`, `del` |
+| `<package>/<unit>/commit_attachments` | `CommitAttachments` | a Commit state | `keys`, `has`, `get`, `enumerate`, `diffKeys`; `set`, `diff` and the field operations |
+
+Each module is imported by its path (the unit does not re-export it), and an attachment is
+reached through the concept it is keyed on, `<module>.<Concept>.<attachment>`; each operation
+takes the store it acts on first:
 
 ```ts
-const properties = attachments.ConceptA.properties;
-properties.runtimeId;              // a constant: which attachment an id names
+const dbProperties = database_attachments.ConceptA.properties;
+const properties = commit_attachments.ConceptA.properties;
+properties.runtimeId;              // a constant: which attachment an id names, as dbProperties'
 properties.descriptor;             // the runtime's dsviper.Attachment
 ```
 
-An attachment on a club is grouped by the club (`attachments.Klub.propertiesD`, from
+An attachment on a club is grouped by the club (`commit_attachments.Klub.propertiesD`, from
 `attachment<Klub, StructureV> propertiesD;`), one on any concept under `AnyConcept`
-(`attachments.AnyConcept.propertiesAnyConceptAny`, from
+(`commit_attachments.AnyConcept.propertiesAnyConceptAny`, from
 `attachment<any_concept, any> propertiesAnyConceptAny;`), and one on a concept of another
 namespace under `<Namespace>_<Concept>` (`attachment<Core::Thing, Parts::Colour> mark;` in
-the `crossing` model's `Woven` gives `Core_Thing.mark` in `crossing/woven/attachments`).
+the `crossing` model's `Woven` gives `Core_Thing.mark` in `crossing/woven/commit_attachments`).
 
-**Reading** — `keys`, `has`, `get`, `enumerate` — takes an `AttachmentGetting` (a state's or
-a mutable state's `attachmentGetting()`) or a `Database`. `get` returns the document as an
-optional, which is a copy: write it back with `set`.
+`get` returns the document as an optional, which is a copy: write it back with `set`. The
+TypeScript templates render no reading-only module: code that reads either database goes
+through the runtime's `AttachmentGetting` (see {doc}`../dsviper-node/api/attachments`).
 
 ### On a `Database`
 
@@ -541,33 +556,33 @@ const first = demo.ConceptAKey.create();
 const second = demo.ConceptAKey.create();
 
 db.beginTransaction();
-properties.set(db, first, new demo.StructureV({ f_string: "first" }));    // true
-properties.set(db, second, new demo.StructureV({ f_string: "second" }));  // true
+dbProperties.set(db, first, new demo.StructureV({ f_string: "first" }));    // true
+dbProperties.set(db, second, new demo.StructureV({ f_string: "second" }));  // true
 db.commit();
 
-properties.has(db, first);                          // true
-properties.keys(db).size;                           // 2
-properties.get(db, first).unwrap().f_string;        // "first"
-for (const [key, document] of properties.enumerate(db)) {
+dbProperties.has(db, first);                          // true
+dbProperties.keys(db).size;                           // 2
+dbProperties.get(db, first).unwrap().f_string;        // "first"
+for (const [key, document] of dbProperties.enumerate(db)) {
     console.log(key.toString(), document.f_string);
 }
 
 db.beginTransaction();
-properties.del(db, second);                         // true
+dbProperties.del(db, second);                         // true
 db.commit();
-properties.get(db, second).isNil();                 // true
+dbProperties.get(db, second).isNil();                 // true
 ```
 
 A `Database` writes whole documents. To change one field, read the document, change the
 copy, and write it back:
 
 ```ts
-const stored = properties.get(db, first).unwrap();
+const stored = dbProperties.get(db, first).unwrap();
 stored.f_uint8 = 9;
 db.beginTransaction();
-properties.set(db, first, stored);
+dbProperties.set(db, first, stored);
 db.commit();
-properties.get(db, first).unwrap().f_uint8;         // 9
+dbProperties.get(db, first).unwrap().f_uint8;         // 9
 ```
 
 The field operations below write one field without reading the document, on a
@@ -575,8 +590,9 @@ The field operations below write one field without reading the document, on a
 
 ### On a `CommitDatabase`
 
-A `CommitDatabase` keeps every commit. Its writes — `set`, `diff` and the field
-operations — go to an `CommitAttachmentMutating`, which a `CommitMutableState` gives
+A `CommitDatabase` keeps every commit, and its attachments are `commit_attachments`'. Its
+reads take a state's `attachmentGetting()`; its writes — `set`, `diff` and the field
+operations — go to a `CommitAttachmentMutating`, which a `CommitMutableState` gives
 (`attachmentMutating()`). `CommitStateBuilder.initialState(db)` starts the first commit,
 `CommitStateBuilder.state(db, commitId)` carries on from a commit; nothing is stored until
 the state is committed with `db.commitMutations(label, state)`:
@@ -633,8 +649,8 @@ The field operations are typed methods named after the field: `set<Field>` for e
 field (`setF_uint8`, `setF_string`), and for a collection field `union<Field>`,
 `subtract<Field>` (set, map), `update<Field>` (map), `insert<Field>`, `remove<Field>`
 (xarray). A `Database` has no `CommitAttachmentMutating`, so `diff` and the field operations
-belong to a commit database; and `del` belongs to a `Database`, a commit never removing a
-key. `diffKeys(current, other)` compares two states. The commit model itself — heads,
+are `commit_attachments`' alone; and `del` is `database_attachments`' alone, a commit never
+removing a key. `diffKeys(current, other)` compares two states. The commit model itself — heads,
 history, merges — is the {doc}`../commit/index` subsystem's.
 
 ### With a `CommitStore`
@@ -725,9 +741,10 @@ big.f_int64 + 1n;                  // 9007199254740994n
 
 ## Pools
 
-The function pools are reached through `<package>/pools`, one namespace per pool: the entry
-module belongs to the `Base` feature and cannot import what only the `Pool` feature
-renders. The laboratory's `service` model declares `Tools` (plain functions) and
+The function pools are reached through `<package>/pools` (the `PoolRemote` feature), the
+attachment pools through `<package>/attachment_pools` (`AttachmentPoolRemote`), one namespace
+per pool: the entry module belongs to the `Base` feature and cannot import what only those
+features render. The laboratory's `service` model declares `Tools` (plain functions) and
 `PlayerModel` (functions over an attachment):
 
 ```dsm
@@ -744,14 +761,16 @@ attachment_function_pool PlayerModel {
 
 The package calls a pool only through a service: its `Remote`, over a
 `dsviper.ServiceRemote` connected to a running server (the {doc}`../services/services` page
-says how the laboratory starts one); it renders no local pool. `isAvailable()` says whether
+says how the laboratory starts one); no host embeds Node, so the TypeScript templates render
+the client side only. `isAvailable()` says whether
 the service carries the pool, and each pool module exports its `NAME` and `UUID`:
 
 ```ts
 import dsviper from "@digitalsubstrate/dsviper";
 import { definitions, demo } from "service";
-import { tools, player_model } from "service/pools";
-import * as attachments from "service/demo/attachments";
+import { tools } from "service/pools";
+import { player_model } from "service/attachment_pools";
+import * as commit_attachments from "service/demo/commit_attachments";
 
 const remote = dsviper.ServiceRemote.connect("localhost", "54328", new dsviper.Definitions());
 
@@ -766,10 +785,10 @@ const players = new player_model.Remote(remote);
 const state = new dsviper.CommitMutableState(new dsviper.CommitState(definitions()));
 const player = players.create(state.attachmentMutating(), "zoe", demo.Level.EXPERT);
 players.hasPlayer(state.attachmentGetting(), "zoe").unwrap().equals(player);   // true
-attachments.Player.property.get(state.attachmentGetting(), player).unwrap().nickname;
+commit_attachments.Player.property.get(state.attachmentGetting(), player).unwrap().nickname;
 ```
 
-An attachment function takes the state its parameter type names: an `CommitAttachmentMutating`
+An attachment function takes the state its parameter type names: a `CommitAttachmentMutating`
 for a `mutable` function, an `AttachmentGetting` for one that only reads. The state must
 know the model — one built over the package's `definitions()`, over the
 `dsviper.Definitions` given to `connect` (which `connect` fills with the service's model;

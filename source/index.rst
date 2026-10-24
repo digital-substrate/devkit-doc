@@ -16,7 +16,7 @@ dsviper runtime gives you:
    >>> from dsviper import CommitDatabase, CommitStateBuilder, CommitMutableState
    >>> import model                  # the package Kibo generated from the DSM model
    >>> from model import tuto        # the module of the DSM namespace Tuto
-   >>> import model.tuto.attachments # its attachments, a module of their own
+   >>> import model.tuto.commit_attachments # its attachments in a commit database
 
    >>> # Open a commit database that knows the model
    >>> db = CommitDatabase.create_in_memory()
@@ -28,12 +28,12 @@ dsviper runtime gives you:
 
    >>> # Commit the mutation
    >>> state = CommitMutableState(CommitStateBuilder.initial_state(db))
-   >>> tuto.attachments.User.login.set(state.attachment_mutating(), key, login)
+   >>> tuto.commit_attachments.User.login.set(state.attachment_mutating(), key, login)
    >>> commit_id = db.commit_mutations("Add user", state)
 
    >>> # Read it back from the commit
    >>> committed = CommitStateBuilder.state(db, commit_id)
-   >>> tuto.attachments.User.login.get(committed.attachment_getting(), key).unwrap().nickname
+   >>> tuto.commit_attachments.User.login.get(committed.attachment_getting(), key).unwrap().nickname
    'alice'
 
 DevKit, dsviper, Viper C++

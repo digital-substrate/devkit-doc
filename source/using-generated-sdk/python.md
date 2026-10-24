@@ -94,29 +94,32 @@ not doctests, since a remote pool needs a running service.
 
 ```text
 model/
-├── __init__.py        ← definitions(), AnyConceptKey, AnyValue, Key, AttachmentProxy, the units
-├── containers.py      ← one class per container shape the model uses
-├── tuto/              ← one module per DSM namespace: Tuto is tuto
-│   ├── data.py        ← structures, enumerations, keys, and their runtime ids (LOGIN, USER, …)
-│   └── attachments.py ← one class per concept, one accessor per attachment
-├── <pool>/            ← one subpackage per function pool (the Pool feature)
-├── _codegen/          ← the runtime every generated package carries
-└── resources.py       ← the model's definitions, embedded
+├── __init__.py                 ← definitions(), AnyConceptKey, AnyValue, Key, AttachmentBase, the units
+├── containers.py               ← one class per container shape the model uses
+├── tuto/                       ← one module per DSM namespace: Tuto is tuto
+│   ├── data.py                 ← structures, enumerations, keys, and their runtime ids (LOGIN, USER, …)
+│   ├── database_attachments.py ← the attachments over a Database: one class per concept, one accessor per attachment
+│   ├── commit_attachments.py   ← the same, over a Commit state
+│   ├── reads.py                ← the same, reading only, over either
+│   └── fields.py, paths.py     ← the field names and paths a field mutation writes through
+├── <pool>/                     ← one subpackage per function pool (the Pool and PoolRemote features)
+├── _codegen/                   ← the runtime every generated package carries
+└── resources.py                ← the model's definitions, embedded
 ```
 
 Every file starts with a header naming the generator, the templates and the runtime range
-(`dsviper >=1.2.29 <1.3.0`), and says *Do not edit by hand*: the package is a build
+(`dsviper >=1.2.31 <1.3.0`), and says *Do not edit by hand*: the package is a build
 artifact, regenerated on every model change. A defect in it is fixed in the DSM model or
 in the templates, never in the output.
 
 The entry point gives the units, the containers and the model's definitions; a unit's
-attachments are a module of their own, imported by its path:
+attachments are modules of their own, one per usage, each imported by its path:
 
 ```{doctest}
 >>> import dsviper
 >>> import model
 >>> from model import tuto, containers
->>> import model.tuto.attachments
+>>> import model.tuto.database_attachments
 
 >>> tuto.Login
 <class 'model.tuto.data.Login'>
@@ -141,10 +144,10 @@ A document lives in a database that carries the model. Open one, extend it with
 >>> _ = db.extend_definitions(model.definitions())
 >>> alice = tuto.UserKey.create()
 >>> db.begin_transaction()
->>> tuto.attachments.User.login.set(db, alice, tuto.Login(nickname="alice"))
+>>> tuto.database_attachments.User.login.set(db, alice, tuto.Login(nickname="alice"))
 True
 >>> db.commit()
->>> tuto.attachments.User.login.get(db, alice).unwrap().nickname
+>>> tuto.database_attachments.User.login.get(db, alice).unwrap().nickname
 'alice'
 ```
 
@@ -163,10 +166,10 @@ in its `kibo.toml` (see {doc}`../kibo/kibo-project`):
 | `tuto.Login`, `.nickname` | a structure and its field | `struct Login { string nickname; … }` |
 | `tuto.Status.ACTIVE` | an enumeration case | `enum Status { …, active, … }` |
 | `tuto.UserKey` | a concept | `concept User;` |
-| `tuto.attachments.User.login` | an attachment, grouped by its concept | `attachment<User, Login> login;` |
-| `studio.attachments.Principal.credentials` | an attachment on a club, grouped by the club | `attachment<Principal, Credentials> credentials;` |
-| `<unit>.attachments.AnyConcept.<attachment>` | an attachment on any concept | `attachment<any_concept, any> propertiesAnyConceptAny;` in the laboratory's `Demo` gives `demo.attachments.AnyConcept.properties_any_concept_any` |
-| `<unit>.attachments.<Namespace>_<Concept>.<attachment>` | an attachment on a concept of another namespace | `attachment<Core::Thing, Parts::Colour> mark;` in the laboratory's `Woven` gives `woven.attachments.Core_Thing.mark` |
+| `tuto.database_attachments.User.login` | an attachment, grouped by its concept, in the module of a usage | `attachment<User, Login> login;` |
+| `studio.database_attachments.Principal.credentials` | an attachment on a club, grouped by the club | `attachment<Principal, Credentials> credentials;` |
+| `<unit>.<usage>.AnyConcept.<attachment>` | an attachment on any concept | `attachment<any_concept, any> propertiesAnyConceptAny;` in the laboratory's `Demo` gives `demo.database_attachments.AnyConcept.properties_any_concept_any` |
+| `<unit>.<usage>.<Namespace>_<Concept>.<attachment>` | an attachment on a concept of another namespace | `attachment<Core::Thing, Parts::Colour> mark;` in the laboratory's `Woven` gives `woven.database_attachments.Core_Thing.mark` |
 | `containers.Set_of_Tuto_UserKey` | a container shape | `set<key<User>>` |
 | `tuto.LOGIN` | the runtime id of a type | `struct Login` |
 
@@ -201,10 +204,14 @@ composites.f_vector.append(parts.Colour(r=1.0))   # f_vector is containers.Vecto
 composites.f_tuple.set(0, core.Colour(r=1))       # tuple<Core::Colour, Parts::Colour>
 ```
 
+`<usage>` is `database_attachments`, `commit_attachments` or `reads` (see
+[Attachments and stores](#attachments-and-stores)): an attachment has the same accessor in
+each module its project renders.
+
 A function pool is a subpackage imported by its path, `import model.<pool>`, and a unit's
-attachments a module imported the same way, `import model.<unit>.attachments`: the entry
-module belongs to the `Base` feature and cannot import what only the `Pool` and
-`Attachments` features render (see [Pools](#pools)).
+attachments are modules imported the same way, `import model.<unit>.database_attachments`:
+the entry module belongs to the `Base` feature and cannot import what only the pool and
+attachment features render (see [Pools](#pools)).
 
 ## Structures
 
@@ -357,11 +364,11 @@ A document crossing a database is copied (the stores are described in
 >>> _ = store.extend_definitions(model.definitions())
 >>> alice = tuto.UserKey.create()
 >>> store.begin_transaction()
->>> tuto.attachments.User.login.set(store, alice, login)
+>>> tuto.database_attachments.User.login.set(store, alice, login)
 True
 >>> store.commit()
 >>> login.nickname = "changed after set"
->>> tuto.attachments.User.login.get(store, alice).unwrap().nickname
+>>> tuto.database_attachments.User.login.get(store, alice).unwrap().nickname
 'dave'
 ```
 
@@ -640,24 +647,37 @@ type the container holds, and a key of another view raises.
 
 ## Attachments and stores
 
-Data does not live in a key: it is attached to it. An attachment is reached through its
-unit and the concept it is keyed on, `<unit>.attachments.<Concept>.<attachment>`, and
-each operation takes the store it acts on:
+Data does not live in a key: it is attached to it. Viper has two databases that share
+nothing, and an attachment is generated once per usage, in a module of its own, with only the
+operations that usage has:
+
+| Module | Feature | Over | Operations |
+|---|---|---|---|
+| `<unit>.database_attachments` | `DatabaseAttachments` | a `dsviper.Database` | `keys`, `has`, `get`, `enumerate`, `set`, `delete` |
+| `<unit>.commit_attachments` | `CommitAttachments` | a Commit state | `keys`, `has`, `get`, `enumerate`, `diff_keys`; `set`, `diff` and the field operations |
+| `<unit>.reads` | `Reads` | an `AttachmentGetting`, from either | `keys`, `has`, `get` |
+
+In each, an attachment is reached through the concept it is keyed on,
+`<unit>.<usage>.<Concept>.<attachment>`, and each operation takes the store it acts on
+first:
 
 ```{doctest}
->>> login_of = tuto.attachments.User.login
->>> login_of
-AttachmentProxy(attachment<User, Login> Tuto::login)
->>> login_of.runtime_id
+>>> import model.tuto.commit_attachments, model.tuto.reads
+>>> login_in_db = tuto.database_attachments.User.login
+>>> login_in_state = tuto.commit_attachments.User.login
+>>> login_in_db
+_Login(attachment<User, Login> Tuto::login)
+>>> login_in_db.runtime_id == login_in_state.runtime_id
+True
+>>> login_in_db.runtime_id
 438491ed-5518-5d0c-9836-920ee80dd0e8
 ```
 
 `runtime_id` is a constant that tells which attachment an id names without resolving the
-definitions; `descriptor` is the runtime's `dsviper.Attachment`.
+definitions; `descriptor` is the runtime's `dsviper.Attachment`. Both are the attachment's,
+whatever the usage.
 
-**Reading** — `keys`, `has`, `get`, `enumerate` — takes an `AttachmentGetting` (a state's or
-a mutable state's `attachment_getting()`) or a `Database`. `get` returns the document as an
-optional, which is a copy: write it back with `set`.
+`get` returns the document as an optional, which is a copy: write it back with `set`.
 
 ### On a `Database`
 
@@ -670,24 +690,24 @@ write directly, inside a transaction:
 >>> alice, bob = tuto.UserKey.create(), tuto.UserKey.create()
 
 >>> db.begin_transaction()
->>> login_of.set(db, alice, tuto.Login(nickname="alice"))
+>>> login_in_db.set(db, alice, tuto.Login(nickname="alice"))
 True
->>> login_of.set(db, bob, tuto.Login(nickname="bob"))
+>>> login_in_db.set(db, bob, tuto.Login(nickname="bob"))
 True
 >>> db.commit()
 
->>> login_of.has(db, alice), len(login_of.keys(db))
+>>> login_in_db.has(db, alice), len(login_in_db.keys(db))
 (True, 2)
->>> login_of.get(db, alice).unwrap().nickname
+>>> login_in_db.get(db, alice).unwrap().nickname
 'alice'
->>> sorted(document.nickname for _key, document in login_of.enumerate(db))
+>>> sorted(document.nickname for _key, document in login_in_db.enumerate(db))
 ['alice', 'bob']
 
 >>> db.begin_transaction()
->>> login_of.delete(db, bob)
+>>> login_in_db.delete(db, bob)
 True
 >>> db.commit()
->>> login_of.get(db, bob)
+>>> login_in_db.get(db, bob)
 nil
 ```
 
@@ -697,13 +717,13 @@ A `Database` writes whole documents. To change one field, read the document, cha
 copy, and write it back:
 
 ```{doctest}
->>> document = login_of.get(db, alice).unwrap()
+>>> document = login_in_db.get(db, alice).unwrap()
 >>> document.password = "n3w"
 >>> db.begin_transaction()
->>> login_of.set(db, alice, document)
+>>> login_in_db.set(db, alice, document)
 True
 >>> db.commit()
->>> login_of.get(db, alice).unwrap().password
+>>> login_in_db.get(db, alice).unwrap().password
 'n3w'
 ```
 
@@ -712,8 +732,9 @@ The field operations below write one field without reading the document, on a
 
 ### On a `CommitDatabase`
 
-A `CommitDatabase` keeps every commit. Its writes — `set`, `diff` and the field
-operations — go to an `CommitAttachmentMutating`, which a `CommitMutableState` gives
+A `CommitDatabase` keeps every commit, and its attachments are `commit_attachments`'. Its
+reads take a state's `attachment_getting()`; its writes — `set`, `diff` and the field
+operations — go to a `CommitAttachmentMutating`, which a `CommitMutableState` gives
 (`attachment_mutating()`). `CommitStateBuilder.initial_state(db)` starts the first commit,
 `CommitStateBuilder.state(db, commit_id)` carries on from a commit; nothing is stored until
 the state is committed with `db.commit_mutations(label, state)`:
@@ -723,12 +744,12 @@ the state is committed with `db.commit_mutations(label, state)`:
 >>> _ = cdb.extend_definitions(model.definitions())
 
 >>> state = dsviper.CommitMutableState(dsviper.CommitStateBuilder.initial_state(cdb))
->>> login_of.set(state.attachment_mutating(), alice, tuto.Login(nickname="alice"))
->>> login_of.set_password(state.attachment_mutating(), alice, "s3cret")   # a field operation
+>>> login_in_state.set(state.attachment_mutating(), alice, tuto.Login(nickname="alice"))
+>>> login_in_state.set_password(state.attachment_mutating(), alice, "s3cret")   # a field operation
 >>> first = cdb.commit_mutations("Register alice", state)
 
 >>> state = dsviper.CommitMutableState(dsviper.CommitStateBuilder.state(cdb, first))
->>> login_of.set_nickname(state.attachment_mutating(), alice, "alice2")
+>>> login_in_state.set_nickname(state.attachment_mutating(), alice, "alice2")
 >>> second = cdb.commit_mutations("Rename alice", state)
 ```
 
@@ -737,7 +758,7 @@ Every commit stays readable — a past state is built the same way:
 ```{doctest}
 >>> def nickname_at(commit_id):
 ...     past = dsviper.CommitStateBuilder.state(cdb, commit_id)
-...     return login_of.get(past.attachment_getting(), alice).unwrap().nickname
+...     return login_in_state.get(past.attachment_getting(), alice).unwrap().nickname
 >>> nickname_at(first), nickname_at(second)
 ('alice', 'alice2')
 ```
@@ -753,13 +774,13 @@ the model in it. The definitions persist in the file: a database reopened with
 >>> ondisk = dsviper.CommitDatabase.create(path)
 >>> _ = ondisk.extend_definitions(model.definitions())
 >>> state = dsviper.CommitMutableState(dsviper.CommitStateBuilder.initial_state(ondisk))
->>> login_of.set(state.attachment_mutating(), alice, tuto.Login(nickname="alice"))
+>>> login_in_state.set(state.attachment_mutating(), alice, tuto.Login(nickname="alice"))
 >>> _ = ondisk.commit_mutations("Register alice", state)
 >>> ondisk.close()
 
 >>> reopened = dsviper.CommitDatabase.open(path)
 >>> latest = dsviper.CommitStateBuilder.state(reopened, reopened.last_commit_id())
->>> login_of.get(latest.attachment_getting(), alice).unwrap().nickname
+>>> login_in_state.get(latest.attachment_getting(), alice).unwrap().nickname
 'alice'
 >>> reopened.close()
 ```
@@ -772,17 +793,17 @@ document first.
 
 ```{doctest}
 >>> state = dsviper.CommitMutableState(dsviper.CommitStateBuilder.state(cdb, second))
->>> login_of.set_nickname(state.attachment_mutating(), bob, "nobody")
->>> login_of.has(state.attachment_getting(), bob)
+>>> login_in_state.set_nickname(state.attachment_mutating(), bob, "nobody")
+>>> login_in_state.has(state.attachment_getting(), bob)
 False
 ```
 
 The field operations are typed methods named after the field: `set_<field>` for every
 field, and for a collection field `union_<field>`, `subtract_<field>` (set, map),
 `update_<field>` (map), `insert_<field>`, `remove_<field>` (xarray). A `Database` has no
-`CommitAttachmentMutating`, so `diff` and the field operations belong to a commit database; and
-`delete` belongs to a `Database`, a commit never removing a key. `diff_keys(current, other)`
-compares two states.
+`CommitAttachmentMutating`, so `diff` and the field operations are `commit_attachments`'
+alone; and `delete` is `database_attachments`' alone, a commit never removing a key.
+`diff_keys(current, other)` compares two states.
 
 The commit model itself — heads, history, merges — is the {doc}`../commit/index`
 subsystem's.
@@ -796,16 +817,38 @@ and commits what it wrote; `undo` and `redo` move along the dispatches:
 ```{doctest}
 >>> app = dsviper.CommitStore()
 >>> app.use(cdb)
->>> app.dispatch("Rename alice", lambda m: login_of.set_nickname(m, alice, "alice3"))
->>> login_of.get(app.attachment_getting(), alice).unwrap().nickname
+>>> app.dispatch("Rename alice", lambda m: login_in_state.set_nickname(m, alice, "alice3"))
+>>> login_in_state.get(app.attachment_getting(), alice).unwrap().nickname
 'alice3'
 >>> app.undo()
->>> login_of.get(app.attachment_getting(), alice).unwrap().nickname
+>>> login_in_state.get(app.attachment_getting(), alice).unwrap().nickname
 'alice2'
 >>> app.redo()
->>> login_of.get(app.attachment_getting(), alice).unwrap().nickname
+>>> login_in_state.get(app.attachment_getting(), alice).unwrap().nickname
 'alice3'
 ```
+
+### Reading either
+
+Code that reads documents without knowing which database holds them — a library that
+applications of both kinds use — takes an `AttachmentGetting` and reads through `reads`:
+`keys`, `has` and `get`, nothing that writes. A `Database` gives one with
+`attachment_getting()`, as a Commit state does:
+
+```{doctest}
+>>> def nickname(getting, key):
+...     return tuto.reads.User.login.get(getting, key).unwrap().nickname
+>>> nickname(db.attachment_getting(), alice)
+'alice'
+>>> nickname(dsviper.CommitStateBuilder.state(cdb, second).attachment_getting(), alice)
+'alice2'
+```
+
+A library does not choose a usage for the applications that use it: it reads through
+`reads`, which each application asks for beside its own usage, in its own package. The
+laboratory's [`consumers`](https://github.com/digital-substrate/devkit-codegen-test/tree/main/consumers)
+site renders the three shapes side by side — a Commit application, a Database application,
+and a library both use — and checks that each gets its usage and nothing of the other.
 
 ## The bridge to the runtime
 
@@ -870,7 +913,7 @@ Traceback (most recent call last):
     ...
 dsviper.ViperError: ...expected type 'str', got 'int'...
 >>> db.begin_transaction()
->>> login_of.set(db, alice, tuto.Identity())
+>>> login_in_db.set(db, alice, tuto.Identity())
 Traceback (most recent call last):
     ...
 dsviper.ViperError: ...expected Tuto::Login, got Tuto::Identity...
@@ -904,8 +947,10 @@ ValueError: 'archived' is not a valid Status
 
 ## Pools
 
-A function pool is a subpackage of its own, imported by its path. Neither Tuto nor Studio
-declares one; the laboratory's `service` model declares `Tools` (plain functions) and
+A function pool is a subpackage of its own, with two modules, each imported by its path:
+`<pool>.remote` (the `PoolRemote` and `AttachmentPoolRemote` features), the client side, and
+`<pool>.embedded` (`Pool` and `AttachmentPool`), the host side; the subpackage itself
+re-exports nothing. Neither Tuto nor Studio declares one; the laboratory's `service` model declares `Tools` (plain functions) and
 `PlayerModel` (functions over an attachment):
 
 ```dsm
@@ -920,7 +965,7 @@ attachment_function_pool PlayerModel {d75a8a57-f0ad-4a44-84f7-1ea409d4bd36} {
 };
 ```
 
-The package calls a pool only through a service: its `Remote`, over a
+A client calls a pool through a service: the `Remote` of `<pool>.remote`, over a
 `dsviper.ServiceRemote` connected to a running server (the {doc}`../services/services` page
 says how the laboratory starts one). `is_available()` says whether the service carries the
 pool:
@@ -928,20 +973,20 @@ pool:
 ```python
 import dsviper
 import service
-import service.tools
-import service.player_model
-import service.demo.attachments
+import service.tools.remote
+import service.player_model.remote
+import service.demo.commit_attachments
 from service import demo
 
 remote = dsviper.ServiceRemote.connect("localhost", "54328", dsviper.Definitions())
 
-tools = service.tools.Remote(remote)
+tools = service.tools.remote.Remote(remote)
 if tools.is_available():
     tools.add(32, 10)                                              # 42
     tools.add_vector(demo.Vector3(x=1, y=2, z=3), demo.Vector3(x=10, y=20, z=30))
 ```
 
-An attachment function takes the state its parameter type names: an `CommitAttachmentMutating`
+An attachment function takes the state its parameter type names: a `CommitAttachmentMutating`
 for a `mutable` function, an `AttachmentGetting` for one that only reads. The state must
 know the model — one built over the package's `definitions()`, over the `dsviper.Definitions`
 given to `connect` (which `connect` fills with the service's model; pass its `const()`),
@@ -950,15 +995,16 @@ unregistered attachment. The service
 reads and writes that state in place, and nothing is stored until it is committed:
 
 ```python
-players = service.player_model.Remote(remote)
+players = service.player_model.remote.Remote(remote)
 state = dsviper.CommitMutableState(dsviper.CommitState(service.definitions()))
 
 key = players.create(state.attachment_mutating(), "zoe", demo.Level.EXPERT)
 players.has_player(state.attachment_getting(), "zoe").unwrap() == key   # True
-demo.attachments.Player.property.get(state.attachment_getting(), key).unwrap().nickname
+demo.commit_attachments.Player.property.get(state.attachment_getting(), key).unwrap().nickname
 ```
 
-Each pool module also holds a local `Pool` (with its `NAME` and `UUID`), over a
-`dsviper.FunctionPool` or `dsviper.AttachmentFunctionPool`: that pool comes from a C++ host
-application exposing its functions to an embedded Python — the wheel cannot build one. Where
+`<pool>.embedded` holds the host side, `Pool` (with its `NAME` and `UUID`, as `Remote`
+has), over a `dsviper.FunctionPool` or `dsviper.AttachmentFunctionPool`: that pool comes
+from a C++ host application exposing its functions to an embedded Python — the wheel cannot
+build one. Where
 services come from is the {doc}`../services/index` chapter's subject.

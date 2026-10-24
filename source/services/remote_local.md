@@ -58,7 +58,7 @@ namespace service::player_model {
 PlayerKey create(std::shared_ptr<Viper::CommitAttachmentMutating> const & mutating, std::string const & nickname, service::demo::Level level) {
     auto const key{PlayerKey::create()};
     auto const property{PlayerProperty{nickname, level}};
-    attachments::Player::property::set(mutating, key, property);  // proxied!
+    commit_attachments::Player::property::set(mutating, key, property);  // proxied!
     return key;
 }
 

@@ -10,9 +10,9 @@ runtime.
 Which side a language can play differs. A pool is implemented and hosted
 in C++. The generated Python and TypeScript packages call a pool only
 through a service, with the pool's `Remote` over a `ServiceRemote`; the
-local `Pool` a Python package also renders wraps a pool that a C++ host
-application hands to its embedded Python, and the package cannot build
-one on its own.
+`Pool` of a Python package's `<pool>.embedded` module, its host side, wraps
+a pool that a C++ host application hands to its embedded Python, and the
+package cannot build one on its own.
 
 ## Two pool types
 
@@ -75,9 +75,10 @@ The canonical worked example lives in the `service/` directory of the
 [devkit-codegen-test](https://github.com/digital-substrate/devkit-codegen-test)
 repository, dedicated to exercising the pool codegen end to end. Its
 `kibo.toml` generates a C++ server side and a client side in C++, Python and
-TypeScript with kibo-project (see {doc}`../kibo/kibo-project`): the C++
-target asks for the `Pool` and `PoolRemote` features, the Python and
-TypeScript targets for `Pool`. From `service/cpp/src/ServiceServer.cpp`,
+TypeScript with kibo-project (see {doc}`../kibo/kibo-project`): the C++ and
+Python targets ask for both sides of both kinds of pool — `Pool`,
+`PoolRemote`, `AttachmentPool`, `AttachmentPoolRemote` — and the TypeScript
+target for the client side only, `PoolRemote` and `AttachmentPoolRemote`. From `service/cpp/src/ServiceServer.cpp`,
 abridged:
 
 ```cpp
@@ -236,16 +237,17 @@ Python spells a pool function in snake_case (`add_vector`, `has_player`); the
 
 ### The static C++ path — Kibo-generated typed proxies
 
-Symmetric to Python, with the `PoolRemote` feature: one header per pool,
-`service_tools_remote.hpp` and `service_player_model_remote.hpp`, each
-declaring a `Remote` class in the pool's namespace. A client can select
-`PoolRemote` without `Pool`. From `service/cpp/src/ServiceClient.cpp`,
+Symmetric to Python, with the `PoolRemote` and `AttachmentPoolRemote`
+features: one header per pool, `service_tools_remote.hpp` and
+`service_player_model_attachment_remote.hpp`, each declaring a `Remote` class
+in the pool's namespace. A client can select them without `Pool` and
+`AttachmentPool`. From `service/cpp/src/ServiceClient.cpp`,
 abridged:
 
 ```cpp
-#include "service_player_model_remote.hpp"
+#include "service_player_model_attachment_remote.hpp"
 #include "service_tools_remote.hpp"
-#include "service_demo_attachments.hpp"
+#include "service_demo_commit_attachments.hpp"
 
 auto const definitions{Viper::Definitions::make()};
 auto const service{Viper::ServiceRemote::connect(inetAddress, inetPort, definitions)};

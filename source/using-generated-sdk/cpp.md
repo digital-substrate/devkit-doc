@@ -98,7 +98,7 @@ The examples below include:
 #include "features_codec.hpp"              // the codec, for every namespace of the model
 #include "features_demo_database_attachments.hpp"
 #include "features_demo_commit_attachments.hpp"
-#include "features_demo_reads.hpp"
+#include "features_demo_reads.hpp"              // with the Reads feature
 #include "Viper_CommitDatabase.hpp"
 #include "Viper_CommitMutableState.hpp"
 #include "Viper_CommitState.hpp"

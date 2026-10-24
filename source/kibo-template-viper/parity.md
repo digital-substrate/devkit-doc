@@ -27,10 +27,10 @@ restrictions (see {doc}`index`).
 | a variant read as an alternative it does not hold (`get_A()` / `getA()`) | `ValueError` | `TypeError` |
 | a native number stored in an `any` | an `int` is an integer (`Any(42)`, an `int64`), a `float` a `double` | a `number` is a `double` (`Any(42.0)`); a `bigint` is an `int64` (`new AnyValue(42n)` is `Any(42)`) |
 | documentation | the DSM documentation on the class, the field, the attachment | the same places; a structure's, on the class, not on its `…Init` |
-| attachment | `<unit>.attachments.<Concept>.<attachment>.get(getting, key)` | `<unit>.attachments.<Concept>.<attachment>.get(getting, key)`; `<Concept>` is also exported by the unit's `attachments` module |
+| attachment | `<unit>.<usage>.<Concept>.<attachment>.get(getting, key)`, the usage `database_attachments` or `commit_attachments` | `<usage>.<Concept>.<attachment>.get(getting, key)`, with the module `<package>/<unit>/<usage>` imported as `<usage>`; `<Concept>` is exported by it |
 | attachment verbs | `keys`, `has`, `get`, `enumerate`, `diff_keys`, `set`, `delete`, `diff` (`del` is a keyword) | `keys`, `has`, `get`, `enumerate`, `diffKeys`, `set`, `del`, `diff`, as the C++ |
 | field-level verbs | `set_<f>`, `union_<f>`, `subtract_<f>`, `update_<f>`, `insert_<f>`, `remove_<f>` | `set<F>`, `union<F>`, `subtract<F>`, `update<F>`, `insert<F>`, `remove<F>` |
-| function pool | `Pool` (local, holding `NAME` and `UUID`) and `Remote` | `Remote`; `NAME` and `UUID` are the module's |
+| function pool | `<pool>.embedded.Pool` (the host side) and `<pool>.remote.Remote`, each holding `NAME` and `UUID` | `Remote`; `NAME` and `UUID` are the module's |
 
 The argument order is the same everywhere: state first, then key, then value.
 
@@ -59,8 +59,11 @@ and follows the host language — an `enum.Enum` against a literal union, `del` 
 operation, another argument order, a value that is not the runtime's — is a bug, whatever the
 language. Divergences beyond the rows above are drift, not idiom.
 
-One row records a gap rather than an idiom: a function pool. Python renders a local `Pool`
-beside `Remote`; TypeScript renders the client side, `Remote`, only.
+Two features are gaps rather than idioms, both for the same reason: no host embeds Node. A
+pool's host side, `<pool>.embedded`, is Python's, beside `Remote`; TypeScript renders the
+client side only. And `Reads`, the reading usage for code that does not know which database
+holds the documents, is rendered for C++ and Python; a TypeScript package reads either
+database through the runtime's `AttachmentGetting`.
 
 ## How the parity is checked
 

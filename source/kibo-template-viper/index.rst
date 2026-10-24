@@ -8,7 +8,7 @@ The first-party :term:`Kibo template` pack. From a DSM model, it produces
 :term:`Viper` runtime.
 
 This section documents the kibo 2 line of the pack: ``kibo-template-viper``
-2.0.0, which consumes Template Model 2.
+2.1.0, which consumes Template Model 2.
 
 
 Place in the ecosystem
@@ -33,10 +33,11 @@ directory — so two namespaces of one model may declare the same name.
 
 * **C++** — value types (structures, enumerations, keys), the codec that
   crosses them to a Viper ``Value`` through the runtime's static layer, field
-  constants, attachments and function pools, compiled against the
+  constants, the attachments of each usage and function pools, compiled against the
   :term:`Viper C++` runtime.
 * **A Python package** over ``dsviper`` — one subpackage per namespace, the
-  container classes the model uses, the attachments grouped by concept, and
+  container classes the model uses, the attachments grouped by concept in a
+  module per usage, and
   ``definitions()``. It carries a small runtime of its own, ``_codegen``, and
   becomes an installable, typed wheel with the ``Wheel`` feature
   (:doc:`wheels`).
@@ -99,11 +100,11 @@ Versioning
 The pack versions itself: its number is its own, and says nothing about what
 it sits between. Those are declared separately.
 
-**What it consumes** — Template Model 2, exposed by kibo ``>=2.0.0``
+**What it consumes** — Template Model 2, exposed by kibo ``>=2.1.0``
 (``generator.kibo`` in ``features.json``). This is a floor, not a co-version:
 a later kibo exposing the same Template Model renders the pack too, and that
-the pack is at 2.0.0 while it consumes Template Model 2 is a coincidence, not
-a rule.
+the pack's major version is 2 while it consumes Template Model 2 is a
+coincidence, not a rule.
 
 **What each target runs on** — each target states its runtime and the range
 it needs. The runtime's ``MAJOR.MINOR`` is the compatibility contract; its
@@ -117,21 +118,24 @@ patch is versioned independently per binding, so the floors differ:
      - Range
    * - ``cpp``
      - ``viper`` (C++ runtime)
-     - ``>=1.2.29 <1.3``, with its static layer
+     - ``>=1.2.30 <1.3``, with its static layer
    * - ``python``
      - ``dsviper`` (PyPI wheel)
-     - ``>=1.2.29, <1.3``
+     - ``>=1.2.31, <1.3``
    * - ``typescript``
      - ``@digitalsubstrate/dsviper`` (npm)
-     - ``>=1.2.14 <1.3.0``
+     - ``>=1.2.16 <1.3.0``
 
 A floor lives in the generated output, where the consumer's build reads it:
 the generated ``pyproject.toml`` declares the ``dsviper`` range, the generated
 ``package.json`` the ``@digitalsubstrate/dsviper`` range. The C++ code
 crosses to a ``Value``, hashes and compares through the runtime's static layer
 (``Viper_StaticType``, ``Viper_StaticWriter``, ``Viper_StaticReader``,
-``Viper_StaticHash``, ``Viper_StaticCompare``), so a C++ project builds a
-``viper`` runtime ``>=1.2.29``, the first that carries ``StaticCompare``.
+``Viper_StaticHash``, ``Viper_StaticCompare``) and writes a Commit state
+through ``Viper::CommitAttachmentMutating``, so a C++ project builds a
+``viper`` runtime ``>=1.2.30``, the first that names it so. The same name sets
+the other floors: ``dsviper`` names it from 1.2.31,
+``@digitalsubstrate/dsviper`` from 1.2.16.
 
 Every generated source file's header names what produced it, and every file
 that imports the runtime names the runtime and its range; a manifest
@@ -142,14 +146,14 @@ Here, a C++ header of a model named ``features``:
 
    // Demo -- the types this namespace declares.
    //
-   // Generated from features.dsm.json by kibo-2.0.0.jar. Do not edit by hand.
-   // Templates: kibo-template-viper 2.0.0 (MIT), Template Model 2.
-   // Runtime: this file links against the `viper` C++ runtime >=1.2.29 <1.3.0,
+   // Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
+   // Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
+   // Runtime: this file links against the `viper` C++ runtime >=1.2.30 <1.3.0,
    // distributed under LicenseRef-DigitalSubstrate-Commercial-1.2.
    // Commercial use requires a Commercial Licence from Digital Substrate.
 
-A Python module says ``this file imports `dsviper` >=1.2.29 <1.3.0``, a
-TypeScript module ``this file imports `@digitalsubstrate/dsviper` >=1.2.14
+A Python module says ``this file imports `dsviper` >=1.2.31 <1.3.0``, a
+TypeScript module ``this file imports `@digitalsubstrate/dsviper` >=1.2.16
 <1.3.0``. A consumer holding generated code can answer "which runtime?"
 without this page.
 

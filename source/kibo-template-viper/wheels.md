@@ -23,7 +23,7 @@ infrastructure = "features"
 templates = "2"
 
 [target.python]
-features = ["Base", "Attachments", "Wheel"]
+features = ["DatabaseAttachments", "Wheel"]
 output = "python"
 ```
 
@@ -32,15 +32,17 @@ python3 kibo_project.py generate kibo.toml
 ```
 
 `infrastructure` names the package (`features` here), exactly as written: it is the import
-name. Only the distribution name in `pyproject.toml` is snake_case. Add `"Pool"` to the
-features when the model declares function pools.
+name. Only the distribution name in `pyproject.toml` is snake_case. Name the attachment
+usages the project needs — `DatabaseAttachments` over a `Database`, `CommitAttachments` over a
+Commit state, `Reads` for reading either — and add `"PoolRemote"` or `"AttachmentPoolRemote"`
+when the model declares pools a client calls.
 
 ## The generated `pyproject.toml`
 
 ```toml
-# Generated from features.dsm.json by kibo-2.0.0.jar. Do not edit by hand.
-# Templates: kibo-template-viper 2.0.0 (MIT), Template Model 2.
-# Runtime: this file declares a dependency on `dsviper` >=1.2.29 <1.3.0,
+# Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
+# Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
+# Runtime: this file declares a dependency on `dsviper` >=1.2.31 <1.3.0,
 # distributed under LicenseRef-DigitalSubstrate-Commercial-1.2.
 # Commercial use requires a Commercial Licence from Digital Substrate.
 
@@ -54,7 +56,7 @@ version = "1.0.0"
 description = "Generated Python bindings for the features model"
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
-dependencies = ["dsviper >= 1.2.29, < 1.3"]
+dependencies = ["dsviper >= 1.2.31, < 1.3"]
 
 [tool.setuptools.packages.find]
 include = ["features", "features.*"]
@@ -96,13 +98,13 @@ the runtime can install the wheel alone, with `--no-deps`.
 ## Use
 
 A namespace is a subpackage of the package, and a type is reached through it; its
-attachments are a module of their own, imported by its path:
+attachments are a module per usage, imported by its path:
 
 ```python
 import dsviper
 import features
 from features import demo, containers
-import features.demo.attachments
+import features.demo.database_attachments
 
 s = demo.StructureS(f_float=1.5, f_string="hello")
 v = containers.Vector_of_uint8([1, 2, 3])
@@ -111,9 +113,9 @@ key = demo.ConceptAKey.create()
 db = dsviper.Database.create_in_memory()
 db.extend_definitions(features.definitions())
 db.begin_transaction()
-demo.attachments.ConceptA.properties.set(db, key, demo.StructureV(f_string="stored"))
+demo.database_attachments.ConceptA.properties.set(db, key, demo.StructureV(f_string="stored"))
 db.commit()
-demo.attachments.ConceptA.properties.get(db, key).unwrap().f_string   # 'stored'
+demo.database_attachments.ConceptA.properties.get(db, key).unwrap().f_string   # 'stored'
 ```
 
 `features.definitions()` is the model, decoded once from the embedded definitions. A
@@ -140,25 +142,27 @@ use.py:4: error: Incompatible types in assignment (expression has type "str", va
 ## Package structure
 
 A model named `features` with one namespace `Demo` and one function pool `Tools`, rendered
-with `Base`, `Attachments`, `Pool` and `Wheel`:
+with `DatabaseAttachments`, `CommitAttachments`, `Pool`, `PoolRemote` and `Wheel`:
 
 ```
 python/
 ├── pyproject.toml            # Wheel: at the project root
 └── features/                 # the package, named by the project's infrastructure
-    ├── __init__.py           # definitions(), AnyConceptKey, AnyValue, AttachmentProxy, Key, the units
+    ├── __init__.py           # definitions(), AnyConceptKey, AnyValue, AttachmentBase, Key, the units
     ├── containers.py         # one class per container shape the model uses: Vector_of_uint8, …
     ├── resources.py          # the embedded definitions (base64 of the zlib-compressed bytes)
     ├── py.typed              # Wheel: the package is typed
     ├── demo/                 # one subpackage per DSM namespace: Demo is demo
     │   ├── __init__.py       # re-exports data
     │   ├── data.py           # structures, enumerations, keys, and the runtime ids
-    │   ├── fields.py         # Fields (required by Attachments): field names
-    │   ├── paths.py          # Paths (required by Attachments): field paths
-    │   └── attachments.py    # Attachments: one class per concept, one accessor per attachment
-    ├── tools/                # Pool: one subpackage per function pool
-    │   ├── __init__.py
-    │   └── pool.py           # Pool (local) and Remote (through a service)
+    │   ├── fields.py         # Fields (required by CommitAttachments): field names
+    │   ├── paths.py          # Paths (required by CommitAttachments): field paths
+    │   ├── database_attachments.py  # DatabaseAttachments: one class per concept, one accessor per attachment
+    │   └── commit_attachments.py    # CommitAttachments: the same, over a Commit state
+    ├── tools/                # one subpackage per function pool
+    │   ├── __init__.py       # re-exports nothing
+    │   ├── embedded.py       # Pool: the host side, in a C++ host's embedded Python
+    │   └── remote.py         # PoolRemote: Remote, through a service
     └── _codegen/             # the runtime every generated package carries
         ├── __init__.py
         ├── proxy.py
@@ -166,8 +170,8 @@ python/
         └── attachment.py
 ```
 
-A pool is imported by its path, `import features.tools`, and so are a unit's attachments,
-`import features.demo.attachments`: the entry module and the unit's `__init__.py` belong to
+A pool's side is imported by its path, `import features.tools.remote`, and so are a unit's
+attachments, `import features.demo.database_attachments`: the entry module and the unit's `__init__.py` belong to
 `Base` and cannot import what only another feature renders. `_codegen/` and `resources.py` are written
 by kibo-project, as the pack's layout declares — the runtime copied from the pack, the
 definitions encoded beside the modules.
@@ -187,7 +191,7 @@ Two numbers meet in `pyproject.toml`, and they are not the same thing:
   model's surface: bump it for each release, following semver against what the model
   declares. The file is regenerated with the project, so set the version where the release
   is made — after generation, or in the step that publishes the wheel.
-- **The runtime range**, `dsviper >= 1.2.29, < 1.3`. It is the pack's, not yours: the floor is
+- **The runtime range**, `dsviper >= 1.2.31, < 1.3`. It is the pack's, not yours: the floor is
   what the generated code uses, the ceiling the runtime's compatibility contract (the 1.2
   minor). A later pack may raise the floor; the header of every generated module names the
   same range.

@@ -23,7 +23,7 @@ infrastructure = "features"
 templates = "2"
 
 [target.typescript]
-features = ["Base", "Attachments", "Package"]
+features = ["DatabaseAttachments", "CommitAttachments", "Package"]
 output = "typescript"
 ```
 
@@ -31,8 +31,9 @@ output = "typescript"
 python3 kibo_project.py generate kibo.toml
 ```
 
-`infrastructure` names the package (`features` here); add `"Pool"` to the features when the
-model declares function pools.
+`infrastructure` names the package (`features` here). Name the attachment usages the project
+needs — `DatabaseAttachments` over a `Database`, `CommitAttachments` over a Commit state — and
+add `"PoolRemote"` or `"AttachmentPoolRemote"` when the model declares pools a client calls.
 
 ## The generated files
 
@@ -54,9 +55,17 @@ model declares function pools.
             "types": "./dist/pools.d.ts",
             "import": "./dist/pools.js"
         },
-        "./*/attachments": {
-            "types": "./dist/*/attachments.d.ts",
-            "import": "./dist/*/attachments.js"
+        "./attachment_pools": {
+            "types": "./dist/attachment_pools.d.ts",
+            "import": "./dist/attachment_pools.js"
+        },
+        "./*/database_attachments": {
+            "types": "./dist/*/database_attachments.d.ts",
+            "import": "./dist/*/database_attachments.js"
+        },
+        "./*/commit_attachments": {
+            "types": "./dist/*/commit_attachments.d.ts",
+            "import": "./dist/*/commit_attachments.js"
         },
         "./*/fields": {
             "types": "./dist/*/fields.d.ts",
@@ -76,10 +85,10 @@ model declares function pools.
         "build": "tsc -p tsconfig.json"
     },
     "peerDependencies": {
-        "@digitalsubstrate/dsviper": ">=1.2.14 <1.3.0"
+        "@digitalsubstrate/dsviper": ">=1.2.16 <1.3.0"
     },
     "devDependencies": {
-        "@digitalsubstrate/dsviper": ">=1.2.14 <1.3.0",
+        "@digitalsubstrate/dsviper": ">=1.2.16 <1.3.0",
         "@types/node": ">=20",
         "typescript": ">=5"
     },
@@ -90,8 +99,8 @@ model declares function pools.
 `tsconfig.json`, as rendered:
 
 ```json
-// Generated from features.dsm.json by kibo-2.0.0.jar. Do not edit by hand.
-// Templates: kibo-template-viper 2.0.0 (MIT), Template Model 2.
+// Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
+// Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
 
 {
     "compilerOptions": {
@@ -134,15 +143,18 @@ which is what the exports point to.
 
 | Export | Resolves to | Holds |
 |---|---|---|
-| `features` (`.`) | `dist/index.js` | `definitions()`, `AnyConceptKey`, `AnyValue`, `Key`, the type `AttachmentProxy`, every container class, and each namespace as a namespace (`demo`) |
-| `features/pools` (`./pools`) | `dist/pools.js` | every function pool, one namespace each (`tools`), holding its `Remote`; always declared, it resolves once the package is rendered with `Pool` (without it, importing `features/pools` fails) |
-| `features/<unit>/attachments` (`./*/attachments`) | `dist/<unit>/attachments.js` | a namespace's attachments, one class per concept (`Attachments`) |
+| `features` (`.`) | `dist/index.js` | `definitions()`, `AnyConceptKey`, `AnyValue`, `Key`, `AttachmentBase`, every container class, and each namespace as a namespace (`demo`) |
+| `features/pools` (`./pools`) | `dist/pools.js` | every function pool, one namespace each (`tools`), holding its `NAME`, `UUID` and `Remote`; always declared, it resolves once the package is rendered with `PoolRemote` (without it, importing `features/pools` fails) |
+| `features/attachment_pools` (`./attachment_pools`) | `dist/attachment_pools.js` | every attachment function pool, the same way; resolves with `AttachmentPoolRemote` |
+| `features/<unit>/database_attachments` (`./*/database_attachments`) | `dist/<unit>/database_attachments.js` | a namespace's attachments over a `Database`, one class per concept (`DatabaseAttachments`) |
+| `features/<unit>/commit_attachments` (`./*/commit_attachments`) | `dist/<unit>/commit_attachments.js` | a namespace's attachments over a Commit state (`CommitAttachments`) |
 | `features/<unit>/fields`, `features/<unit>/paths` | `dist/<unit>/fields.js`, `dist/<unit>/paths.js` | a namespace's field names and paths (`Fields`, `Paths`) |
 | `features/<dir>` (`./*`) | `dist/<dir>/index.js` | one namespace (`features/demo`) or one pool (`features/tools`) on its own |
 
-A pool is reached through `features/pools` or its own directory, a namespace's attachments
-through `features/<unit>/attachments`: the entry module and a namespace's `index.ts` belong to
-`Base` and cannot import what only the `Pool` or `Attachments` feature renders.
+A pool is reached through `features/pools`, `features/attachment_pools` or its own directory,
+a namespace's attachments through the module of a usage: the entry module and a namespace's
+`index.ts` belong to `Base` and cannot import what only the pool and attachment features
+render.
 
 ## Using it from a project
 
@@ -156,7 +168,7 @@ cannot share a process — the second one to load stops with a message naming bo
 ```ts
 import dsviper from "@digitalsubstrate/dsviper";
 import { definitions, demo, Vector_of_uint8 } from "features";
-import * as attachments from "features/demo/attachments";
+import * as database_attachments from "features/demo/database_attachments";
 
 const s = new demo.StructureS({ f_float: 1.5, f_string: "hello" });
 const v = new Vector_of_uint8([1, 2, 3]);
@@ -165,9 +177,9 @@ const key = demo.ConceptAKey.create();
 const db = dsviper.Database.createInMemory();
 db.extendDefinitions(definitions());
 db.beginTransaction();
-attachments.ConceptA.properties.set(db, key, new demo.StructureV({ f_string: "stored" }));
+database_attachments.ConceptA.properties.set(db, key, new demo.StructureV({ f_string: "stored" }));
 db.commit();
-console.log(attachments.ConceptA.properties.get(db, key).unwrap().f_string);   // stored
+console.log(database_attachments.ConceptA.properties.get(db, key).unwrap().f_string);   // stored
 
 const same = demo.StructureS.wrapValue(s.unwrapValue());   // the same value, not a copy
 same.f_string = "changed";
@@ -178,7 +190,7 @@ A namespace can also be imported on its own, and the pools from their subpath:
 
 ```ts
 import { StructureS } from "features/demo";
-import { tools } from "features/pools";      // rendered with Pool
+import { tools } from "features/pools";      // rendered with PoolRemote
 
 console.log(new StructureS({ f_string: "from features/demo" }).f_string);
 console.log(tools.NAME);                       // Tools
@@ -217,27 +229,28 @@ defaults and fails on the binding's import.
 ## Package structure
 
 A model named `features` with one namespace `Demo` and one function pool `Tools`, rendered
-with `Base`, `Attachments`, `Pool` and `Package`:
+with `DatabaseAttachments`, `CommitAttachments`, `PoolRemote` and `Package`:
 
 ```
 typescript/
 ├── package.json             # Package
 ├── tsconfig.json            # Package
 └── src/
-    ├── index.ts             # the entry: definitions(), AnyConceptKey, AnyValue, Key, containers, demo
+    ├── index.ts             # the entry: definitions(), AnyConceptKey, AnyValue, Key, AttachmentBase, containers, demo
     ├── definitions.ts       # definitions(), decoded once from resources.ts
     ├── containers.ts        # one class per container shape the model uses: Vector_of_uint8, …
     ├── resources.ts         # the embedded definitions
     ├── demo/                # one directory per DSM namespace: Demo is demo
     │   ├── index.ts         # re-exports data
     │   ├── data.ts          # structures, enumerations, keys, and the runtime ids
-    │   ├── fields.ts        # Fields (required by Attachments): field names
-    │   ├── paths.ts         # Paths (required by Attachments): field paths
-    │   └── attachments.ts   # Attachments: one class per concept, one accessor per attachment
-    ├── pools.ts             # Pool: every pool, one namespace each
-    ├── tools/               # Pool: one directory per function pool
+    │   ├── fields.ts        # Fields (required by CommitAttachments): field names
+    │   ├── paths.ts         # Paths (required by CommitAttachments): field paths
+    │   ├── database_attachments.ts  # DatabaseAttachments: one class per concept, one accessor per attachment
+    │   └── commit_attachments.ts    # CommitAttachments: the same, over a Commit state
+    ├── pools.ts             # PoolRemote: every function pool, one namespace each
+    ├── tools/               # PoolRemote: one directory per function pool
     │   ├── index.ts
-    │   └── pool.ts          # NAME, UUID and Remote
+    │   └── remote.ts        # NAME, UUID and Remote
     └── _codegen/            # the runtime every generated package carries
         ├── attachment.ts
         ├── container.ts
@@ -246,8 +259,8 @@ typescript/
         └── value.ts
 ```
 
-The build adds `dist/`. TypeScript emits the client side of a pool only, `Remote`; the local
-`Pool` is Python's (see {doc}`parity`).
+The build adds `dist/`. TypeScript emits the client side of a pool only, `Remote`: no host
+embeds Node, and the host side, `Pool`, is Python's and C++'s (see {doc}`parity`).
 
 ## Distribution
 
@@ -273,9 +286,10 @@ Two numbers meet in `package.json`:
 - **The package's own version**, `"version": "1.0.0"` as rendered — the version of your model's
   surface. Bump it for each release, following semver against what the model declares; the
   file is regenerated with the project, so set it where the release is made.
-- **The runtime range**, `>=1.2.14 <1.3.0`. It is the pack's: the floor is what the generated
-  code uses (here, the binding whose remote attachment call accepts an `AttachmentGetting` and
-  which decodes a written xarray from the list of its elements), the ceiling the runtime's
+- **The runtime range**, `>=1.2.16 <1.3.0`. It is the pack's: the floor is what the generated
+  code uses (here, the binding whose remote attachment call accepts an `AttachmentGetting`,
+  which decodes a written xarray from the list of its elements, and which names a write's
+  interface `CommitAttachmentMutating`), the ceiling the runtime's
   compatibility contract. The header of every generated module names the same range.
 
 ## Embedded definitions

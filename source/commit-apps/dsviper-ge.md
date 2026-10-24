@@ -140,7 +140,7 @@ See `dsviper-ge/ge/context.py` for the full implementation.
 
 Every UI action that mutates the model goes through one entry point:
 `store.dispatch(label, callable)`. The callable receives an
-`AttachmentMutating` and applies all mutations for this transaction. After
+`CommitAttachmentMutating` and applies all mutations for this transaction. After
 the lambda returns, the store commits the mutations and notifies the UI.
 
 ```python
@@ -171,19 +171,19 @@ not implementation steps.
 ## Business logic — `ge/`
 
 `ge/` is hand-written Python organised by functional domain. Each module
-exposes pure functions taking an `AttachmentMutating` plus the keys/values
+exposes pure functions taking an `CommitAttachmentMutating` plus the keys/values
 they need to operate on, and returns the keys they create. They are
 trivially unit-testable in isolation.
 
 ```python
 # ge/vertex.py
-from dsviper import AttachmentMutating
+from dsviper import CommitAttachmentMutating
 
 from gei.graph import attachments
 from gei import containers, graph
 
 
-def add(attachment_mutating: AttachmentMutating,
+def add(attachment_mutating: CommitAttachmentMutating,
         graph_key: graph.GraphKey,
         value: int,
         position: graph.Position,

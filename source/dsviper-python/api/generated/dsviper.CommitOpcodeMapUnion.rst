@@ -1,9 +1,9 @@
-﻿ValueOpcodeMapUnion
--------------------
+﻿CommitOpcodeMapUnion
+--------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueOpcodeMapUnion
+.. autoclass:: CommitOpcodeMapUnion
    :members:
    :undoc-members:
    :show-inheritance:

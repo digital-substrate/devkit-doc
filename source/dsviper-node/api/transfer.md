@@ -21,7 +21,7 @@ rather than be read or mutated in place.
 | From | To | Class / method | Blobs kept |
 |------|----|----------------|------------|
 | `Database` | `Database` | {js:class}`DatabaseCopier` — `.copy(source, target)` | **All**, including orphans — a faithful replica |
-| `Database` | `CommitDatabase` | {js:class}`DatabaseToCommitDatabaseConverter` — `.convert(source, target, label)` | Only those the documents reference |
+| `Database` | `CommitDatabase` | {js:class}`CommitDatabaseFromDatabaseConverter` — `.convert(source, target, label)` | Only those the documents reference |
 | `CommitDatabase` | `Database` | {js:class}`CommitDatabaseToDatabaseConverter` — `.convert(source, commitId, target)` | Only those the chosen commit references |
 | `CommitDatabase` | `CommitDatabase` | {js:class}`CommitDatabaseFlattener` — `.flatten(source, commitId, target, label)` | Only those the chosen commit references |
 
@@ -90,7 +90,7 @@ no `StepperDelegate` class to expose.
 |-------|---------|---------|
 | {js:class}`DatabaseCopier` | Copies a Database into another Database, faithfully |
 | {js:class}`CommitDatabaseFlattener` | Collapses one chosen commit into a fresh single-commit CommitDatabase |
-| {js:class}`DatabaseToCommitDatabaseConverter` | Brings a flat Database under version control |
+| {js:class}`CommitDatabaseFromDatabaseConverter` | Brings a flat Database under version control |
 | {js:class}`CommitDatabaseToDatabaseConverter` | Materializes one chosen commit as a flat, history-free Database |
 
 The mirror of this page for the Python binding is {doc}`../../dsviper-python/api/transfer`.
@@ -101,7 +101,7 @@ The mirror of this page for the Python binding is {doc}`../../dsviper-python/api
 CommitDatabaseFlattener
 CommitDatabaseToDatabaseConverter
 DatabaseCopier
-DatabaseToCommitDatabaseConverter
+CommitDatabaseFromDatabaseConverter
 DatabaseTransferInfo
 ```
 
@@ -119,7 +119,7 @@ DatabaseTransferInfo
 :members:
 ```
 
-```{js:autoclass} DatabaseToCommitDatabaseConverter
+```{js:autoclass} CommitDatabaseFromDatabaseConverter
 :members:
 ```
 

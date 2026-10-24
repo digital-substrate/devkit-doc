@@ -6,7 +6,7 @@ mechanism for associating typed data with document instances.
 
 **When to use**: Use attachments to store and retrieve values associated with
 document keys. The ``AttachmentGetting`` interface provides read access,
-while ``AttachmentMutating`` extends it with write operations.
+while ``CommitAttachmentMutating`` extends it with write operations.
 
 Quick Start
 -----------
@@ -28,9 +28,9 @@ False
 >>> key = ValueKey.create(MyApp.User, "0d2f0e1a-1111-4222-8333-444455556666")
 >>> document = Value.create(MyApp.Profile, {"city": "Paris", "age": 30})
 
-``AttachmentGetting`` reads and ``AttachmentMutating`` writes. Both are
+``AttachmentGetting`` reads and ``CommitAttachmentMutating`` writes. Both are
 reached from a state, never constructed directly. The second **is** the first —
-``AttachmentMutating`` derives from ``AttachmentGetting``, as it does in C++ — so
+``CommitAttachmentMutating`` derives from ``AttachmentGetting``, as it does in C++ — so
 it is accepted wherever read access is required, and ``attachment_getting()``
 hands out the read-only view of the same attachments when you want to say so:
 
@@ -80,7 +80,7 @@ attached values.
    :nosignatures:
 
    dsviper.AttachmentGetting
-   dsviper.AttachmentMutating
+   dsviper.CommitAttachmentMutating
 
 Attachment Functions
 --------------------
@@ -92,6 +92,6 @@ User-defined functions that operate on attached values, defined via DSM.
    :nosignatures:
 
    dsviper.AttachmentGettingFunction
-   dsviper.AttachmentMutatingFunction
+   dsviper.CommitAttachmentMutatingFunction
    dsviper.AttachmentFunctionPool
    dsviper.AttachmentFunctionPoolFunctions

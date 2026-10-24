@@ -1,9 +1,9 @@
-﻿AttachmentMutating
-------------------
+﻿CommitOpcodeKey
+---------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: AttachmentMutating
+.. autoclass:: CommitOpcodeKey
    :members:
    :undoc-members:
    :show-inheritance:

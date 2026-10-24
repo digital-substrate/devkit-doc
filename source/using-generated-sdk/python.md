@@ -713,7 +713,7 @@ The field operations below write one field without reading the document, on a
 ### On a `CommitDatabase`
 
 A `CommitDatabase` keeps every commit. Its writes — `set`, `diff` and the field
-operations — go to an `AttachmentMutating`, which a `CommitMutableState` gives
+operations — go to an `CommitAttachmentMutating`, which a `CommitMutableState` gives
 (`attachment_mutating()`). `CommitStateBuilder.initial_state(db)` starts the first commit,
 `CommitStateBuilder.state(db, commit_id)` carries on from a commit; nothing is stored until
 the state is committed with `db.commit_mutations(label, state)`:
@@ -780,7 +780,7 @@ False
 The field operations are typed methods named after the field: `set_<field>` for every
 field, and for a collection field `union_<field>`, `subtract_<field>` (set, map),
 `update_<field>` (map), `insert_<field>`, `remove_<field>` (xarray). A `Database` has no
-`AttachmentMutating`, so `diff` and the field operations belong to a commit database; and
+`CommitAttachmentMutating`, so `diff` and the field operations belong to a commit database; and
 `delete` belongs to a `Database`, a commit never removing a key. `diff_keys(current, other)`
 compares two states.
 
@@ -790,7 +790,7 @@ subsystem's.
 ### With a `CommitStore`
 
 A `CommitStore` keeps that thread for an application: `dispatch(label, callable, *args)`
-runs the callable against a fresh mutable state — it receives the `AttachmentMutating` —
+runs the callable against a fresh mutable state — it receives the `CommitAttachmentMutating` —
 and commits what it wrote; `undo` and `redo` move along the dispatches:
 
 ```{doctest}
@@ -941,7 +941,7 @@ if tools.is_available():
     tools.add_vector(demo.Vector3(x=1, y=2, z=3), demo.Vector3(x=10, y=20, z=30))
 ```
 
-An attachment function takes the state its parameter type names: an `AttachmentMutating`
+An attachment function takes the state its parameter type names: an `CommitAttachmentMutating`
 for a `mutable` function, an `AttachmentGetting` for one that only reads. The state must
 know the model — one built over the package's `definitions()`, over the `dsviper.Definitions`
 given to `connect` (which `connect` fills with the service's model; pass its `const()`),

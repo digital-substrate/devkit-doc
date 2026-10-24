@@ -35,7 +35,7 @@ The four directions
      - **All**, including orphans — a faithful replica
    * - ``Database``
      - ``CommitDatabase``
-     - :class:`DatabaseToCommitDatabaseConverter` — ``.convert(source, target, label)``
+     - :class:`CommitDatabaseFromDatabaseConverter` — ``.convert(source, target, label)``
      - Only those the documents reference
    * - ``CommitDatabase``
      - ``Database``
@@ -146,7 +146,7 @@ Classes
    :nosignatures:
 
    dsviper.DatabaseCopier
-   dsviper.DatabaseToCommitDatabaseConverter
+   dsviper.CommitDatabaseFromDatabaseConverter
    dsviper.CommitDatabaseToDatabaseConverter
    dsviper.CommitDatabaseFlattener
    dsviper.DatabaseTransferInfo

@@ -6,56 +6,56 @@ executes on the server, but state mutations happen on the client**.
 The roles *invert* during execution.
 
 When a stateful pool method runs server-side and needs to read or
-mutate the client's `AttachmentMutating`, the server sends a callback
+mutate the client's `CommitAttachmentMutating`, the server sends a callback
 RPC back to the client. The client reads (or mutates) its
-**client-local** `AttachmentMutating`, responds, and the server
+**client-local** `CommitAttachmentMutating`, responds, and the server
 continues.
 
 ```text
-CLIENT                                         SERVER
-   │                                              │
-   │──► RPCPacketCallAttachmentFunction ─────────►│
-   │    (pool: PlayerModel, func: create)         │
-   │                                              │
-   │                                        ┌─────┴─────┐
-   │                                        │  Execute  │
-   │                                        │  business │
-   │                                        │   logic   │
-   │                                        └─────┬─────┘
-   │                                              │
-   │◄── RPCPacketCallAttachmentGettingGet ◄───────│  ← ROLE INVERSION
-   │    (server asks client to read)              │    Server CALLS
-   │                                              │
-   │    [Read from LOCAL AttachmentMutating]      │
-   │──► RPCPacketReturnValue ────────────────────►│  ← Client RESPONDS
-   │                                              │
-   │◄── RPCPacketCallAttachmentMutatingUpdate ◄───│  ← ROLE INVERSION
-   │    (server asks client to mutate)            │
-   │                                              │
-   │    [Mutate CLIENT-LOCAL AttachmentMutating]  │
-   │──► RPCPacketReturnVoid ─────────────────────►│
-   │                                              │
-   │                                        [Function complete]
-   │                                              │
-   │◄── RPCPacketReturnValue (final result) ◄─────│
-   │                                              │
+CLIENT                                               SERVER
+   │                                                    │
+   │──► RPCPacketCallAttachmentFunction ───────────────►│
+   │    (pool: PlayerModel, func: create)               │
+   │                                                    │
+   │                                              ┌─────┴─────┐
+   │                                              │  Execute  │
+   │                                              │  business │
+   │                                              │   logic   │
+   │                                              └─────┬─────┘
+   │                                                    │
+   │◄── RPCPacketCallAttachmentGettingGet ◄─────────────│  ← ROLE INVERSION
+   │    (server asks client to read)                    │    Server CALLS
+   │                                                    │
+   │    [Read from LOCAL CommitAttachmentMutating]      │
+   │──► RPCPacketReturnValue ──────────────────────────►│  ← Client RESPONDS
+   │                                                    │
+   │◄── RPCPacketCallCommitAttachmentMutatingUpdate ◄───│  ← ROLE INVERSION
+   │    (server asks client to mutate)                  │
+   │                                                    │
+   │    [Mutate CLIENT-LOCAL CommitAttachmentMutating]  │
+   │──► RPCPacketReturnVoid ───────────────────────────►│
+   │                                                    │
+   │                                              [Function complete]
+   │                                                    │
+   │◄── RPCPacketReturnValue (final result) ◄───────────│
+   │                                                    │
 ```
 
 On the server, the `mutating` parameter passed to the pool function
-is an `AttachmentMutatingRemote` — a proxy that forwards every
+is an `CommitAttachmentMutatingRemote` — a proxy that forwards every
 operation to the client. The bridge code that implements the pool
 method does not know it is talking to a remote state:
 
 ```cpp
 // Server-side bridge — the same code runs locally and remotely.
-// When called via RPC, `mutating` is AttachmentMutatingRemote,
+// When called via RPC, `mutating` is CommitAttachmentMutatingRemote,
 // which proxies every Set/Get/Update back to the client.
 // From devkit-codegen-test, service/cpp/src/PlayerModelPoolBridges.cpp.
 using namespace service::demo;
 
 namespace service::player_model {
 
-PlayerKey create(std::shared_ptr<Viper::AttachmentMutating> const & mutating, std::string const & nickname, service::demo::Level level) {
+PlayerKey create(std::shared_ptr<Viper::CommitAttachmentMutating> const & mutating, std::string const & nickname, service::demo::Level level) {
     auto const key{PlayerKey::create()};
     auto const property{PlayerProperty{nickname, level}};
     attachments::Player::property::set(mutating, key, property);  // proxied!
@@ -66,7 +66,7 @@ PlayerKey create(std::shared_ptr<Viper::AttachmentMutating> const & mutating, st
 ```
 
 The Viper RPC layer defines fifteen callback packet types covering
-every read and mutation operation an `AttachmentMutating` can
+every read and mutation operation an `CommitAttachmentMutating` can
 perform — three reads (`Keys`, `Has`, `Get`) and twelve mutations
 (`Set`, `Diff`, `Update` on documents; `UnionInSet`, `SubtractInSet`
 on sets; map and ordered-array mutations).
@@ -76,7 +76,7 @@ on sets; map and ordered-array mutations).
 The Remote-Local pattern looks dangerous at first read — the server
 sends commands that mutate client state. The design is **inherently
 safe at the state-ownership level** because the server has no handle on
-the client's authoritative state. Mutations land in an `AttachmentMutating` *context* owned by
+the client's authoritative state. Mutations land in an `CommitAttachmentMutating` *context* owned by
 the client, isolated from the model the client treats as ground
 truth. The client alone decides whether — and when — to integrate
 that context back into its authoritative state.
@@ -91,7 +91,7 @@ client's prerogative and is orthogonal to the protocol.
 CLIENT                                                  SERVER
    │                                                       │
    │  ┌───────────────────────────────────┐                │
-   │  │  AttachmentMutating (context)     │                │
+   │  │  CommitAttachmentMutating context │                │
    │  │  CLIENT-LOCAL, server-isolated    │                │
    │  │                                   │                │
    │  │  All mutations land here          │◄───────────────│  Server sends mutations

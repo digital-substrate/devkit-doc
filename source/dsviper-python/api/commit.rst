@@ -155,7 +155,7 @@ Choosing the Right Class
      - :class:`AttachmentGetting`
      - ``getting = state.attachment_getting()``
    * - Write documents (set, update)
-     - :class:`AttachmentMutating`
+     - :class:`CommitAttachmentMutating`
      - ``mutating = mutable.attachment_mutating()``
    * - Inspect commit metadata
      - :class:`CommitHeader`

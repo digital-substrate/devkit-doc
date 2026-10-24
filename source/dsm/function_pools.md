@@ -72,7 +72,7 @@ mutable void clearGraph(key<Graph> graphKey);
 ### The `mutable` Keyword
 
 Functions that modify the state are marked `mutable`, and take the state as an
-`AttachmentMutating`; a function that is not marked only reads, and takes an
+`CommitAttachmentMutating`; a function that is not marked only reads, and takes an
 `AttachmentGetting`:
 
 ```dsm

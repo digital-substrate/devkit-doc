@@ -199,7 +199,7 @@ An attachment is a scope, `<ns>::<unit>::attachments::<Concept>::<attachment>`:
 
 - `get`, `has`, `keys` take any `std::shared_ptr<Viper::AttachmentGetting>` — a
   `Viper::Database`, a `Viper::CommitState`, a `Viper::CommitMutableState` are ones;
-- `set`, `diff` and the field operations take a `Viper::AttachmentMutating`;
+- `set`, `diff` and the field operations take a `Viper::CommitAttachmentMutating`;
 - `set` and `del` also take a `Viper::Database`, inside a transaction.
 
 `runtimeId` is the attachment's runtime id, a constant, and `descriptor()` the runtime's
@@ -257,7 +257,7 @@ application, with undo and redo:
 ```cpp
 auto const store{Viper::CommitStore::make()};
 store->use(cdb);
-store->dispatch("Third version", [&](std::shared_ptr<Viper::AttachmentMutating> const & mutating) {
+store->dispatch("Third version", [&](std::shared_ptr<Viper::CommitAttachmentMutating> const & mutating) {
     properties::setF_string(mutating, key, "v3");
 });
 store->undo();
@@ -304,7 +304,7 @@ std::shared_ptr<Viper::FunctionPool> const exposed{service::tools::pool()};
 
 With the `PoolRemote` feature, a client calls the same pool through a service, with
 `Remote` over a `Viper::ServiceRemote`; it links without the functions only a server
-implements. An attachment function takes an `AttachmentMutating` when it is `mutable`, an
+implements. An attachment function takes an `CommitAttachmentMutating` when it is `mutable`, an
 `AttachmentGetting` when it only reads:
 
 ```cpp

@@ -70,7 +70,7 @@ directories merged, others are gone because the runtime now covers them.
 | C++ `Stream`, `ValueCodec` | none: the runtime's static layer, through the codec `Base` generates |
 | C++ `Json`, `ValueHasher` | none: JSON, XML and a hexdigest are one runtime call on what `codec::encode` returns |
 | C++ `Database` | none: `Viper::Database`; the attachments take a database as well as a state |
-| C++ `AttachmentFunctionPool_Attachments` | none: the generated attachments, or `Definitions.inject()` with an `AttachmentMutating` |
+| C++ `AttachmentFunctionPool_Attachments` | none: the generated attachments, or `Definitions.inject()` with an `CommitAttachmentMutating` |
 | C++ `Python` | none: `Definitions.inject()` computes the same constants at run time |
 | C++ `Test`, `TestApp` | none: they tested the generator. A project that rendered them keeps them as its own templates (below) |
 | Python `package` | `Base` and `Attachments`; `Pool` if the model declares pools |

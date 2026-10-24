@@ -1,9 +1,9 @@
-﻿AttachmentMutatingFunction
+﻿CommitOpcodeDocumentUpdate
 --------------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: AttachmentMutatingFunction
+.. autoclass:: CommitOpcodeDocumentUpdate
    :members:
    :undoc-members:
    :show-inheritance:

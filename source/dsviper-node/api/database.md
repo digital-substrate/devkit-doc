@@ -8,7 +8,7 @@ a transaction, reads return a {js:class}`ValueOptional` that you peel with
 
 This page also covers the helpers that move a `Database` around: the faithful
 {js:class}`DatabaseCopier` (one `Database` into another, blobs and all) and the
-{js:class}`DatabaseToCommitDatabaseConverter` (importing a flat `Database` into
+{js:class}`CommitDatabaseFromDatabaseConverter` (importing a flat `Database` into
 the versioned tier).
 
 ## When to use
@@ -23,7 +23,7 @@ DAG with full version history, use {js:class}`CommitDatabase` instead; see
 | Simple CRUD, no history | {js:class}`Database` | SQLite file or in-memory |
 | Need version history | {js:class}`CommitDatabase` | See {doc}`commit` |
 | Copy a `Database` faithfully | {js:class}`DatabaseCopier` | Replicates every blob, orphans included |
-| Import a `Database` into the versioned tier | {js:class}`DatabaseToCommitDatabaseConverter` | Copies only referenced blobs |
+| Import a `Database` into the versioned tier | {js:class}`CommitDatabaseFromDatabaseConverter` | Copies only referenced blobs |
 
 ## Quick Start
 

@@ -164,7 +164,7 @@ Stateful Pools
 --------------
 
 The ``attachment_function_pool`` surface — functions that execute on the server
-but read and mutate the **client's** ``AttachmentMutating`` through the
+but read and mutate the **client's** ``CommitAttachmentMutating`` through the
 Remote-Local protocol (see :doc:`/services/remote_local`).
 
 .. autosummary::

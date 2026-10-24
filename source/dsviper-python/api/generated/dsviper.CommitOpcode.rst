@@ -1,9 +1,9 @@
-﻿ValueOpcodeMapUpdate
---------------------
+﻿CommitOpcode
+------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueOpcodeMapUpdate
+.. autoclass:: CommitOpcode
    :members:
    :undoc-members:
    :show-inheritance:

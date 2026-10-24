@@ -124,21 +124,21 @@ ValueKey
 ## Value Program
 
 ```{js-summary}
-ValueProgram
-ValueOpcodeKey
-ValueOpcode
-ValueOpcodeDocumentSet
-ValueOpcodeDocumentUpdate
-ValueOpcodeMapUnion
-ValueOpcodeMapSubtract
-ValueOpcodeMapUpdate
-ValueOpcodeSetUnion
-ValueOpcodeSetSubtract
-ValueOpcodeXArrayInsert
-ValueOpcodeXArrayRemove
-ValueOpcodeXArrayUpdate
-ValueProcessorTrace
-ValueProcessorTraceOpcode
+CommitProgram
+CommitOpcodeKey
+CommitOpcode
+CommitOpcodeDocumentSet
+CommitOpcodeDocumentUpdate
+CommitOpcodeMapUnion
+CommitOpcodeMapSubtract
+CommitOpcodeMapUpdate
+CommitOpcodeSetUnion
+CommitOpcodeSetSubtract
+CommitOpcodeXArrayInsert
+CommitOpcodeXArrayRemove
+CommitOpcodeXArrayUpdate
+CommitProcessorTrace
+CommitProcessorTraceOpcode
 ```
 
 ## Reference
@@ -278,62 +278,62 @@ ValueProcessorTraceOpcode
 :members:
 ```
 
-```{js:autoclass} ValueProgram
+```{js:autoclass} CommitProgram
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeKey
+```{js:autoclass} CommitOpcodeKey
 :members:
 ```
 
-```{js:autoclass} ValueOpcode
+```{js:autoclass} CommitOpcode
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeDocumentSet
+```{js:autoclass} CommitOpcodeDocumentSet
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeDocumentUpdate
+```{js:autoclass} CommitOpcodeDocumentUpdate
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeMapUnion
+```{js:autoclass} CommitOpcodeMapUnion
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeMapSubtract
+```{js:autoclass} CommitOpcodeMapSubtract
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeMapUpdate
+```{js:autoclass} CommitOpcodeMapUpdate
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeSetUnion
+```{js:autoclass} CommitOpcodeSetUnion
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeSetSubtract
+```{js:autoclass} CommitOpcodeSetSubtract
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeXArrayInsert
+```{js:autoclass} CommitOpcodeXArrayInsert
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeXArrayRemove
+```{js:autoclass} CommitOpcodeXArrayRemove
 :members:
 ```
 
-```{js:autoclass} ValueOpcodeXArrayUpdate
+```{js:autoclass} CommitOpcodeXArrayUpdate
 :members:
 ```
 
-```{js:autoclass} ValueProcessorTrace
+```{js:autoclass} CommitProcessorTrace
 :members:
 ```
 
-```{js:autoclass} ValueProcessorTraceOpcode
+```{js:autoclass} CommitProcessorTraceOpcode
 :members:
 ```

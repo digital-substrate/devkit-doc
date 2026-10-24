@@ -305,7 +305,7 @@ operations as one function pool for the dynamic world, under composed names
 (`graph_graph_selection_union_vertex_keys`). Code written ahead calls the generated
 attachments instead (`Graph::selection::unionVertexKeys`); a session without generation
 uses the runtime directly, with the constants `Definitions.inject()` gives and an
-`AttachmentMutating`. The model's own attachment function pools are still generated, by the
+`CommitAttachmentMutating`. The model's own attachment function pools are still generated, by the
 `Pool` feature, one namespace per pool.
 
 In the laboratory's `service`, the server-side function over an attachment, against 1.2:
@@ -315,7 +315,7 @@ using namespace Service::Demo;
 
 namespace Service::AttachmentFunctionPoolBridges::PlayerModel {
 
-PlayerKey create(std::shared_ptr<Viper::AttachmentMutating> const & mutating, std::string const & nickname, Demo::Level level) {
+PlayerKey create(std::shared_ptr<Viper::CommitAttachmentMutating> const & mutating, std::string const & nickname, Demo::Level level) {
     auto const key{PlayerKey::create()};
     auto const property{PlayerProperty{nickname, level}};
     Attachments::Player_Property::set(mutating, key, property);
@@ -330,7 +330,7 @@ using namespace service::demo;
 
 namespace service::player_model {
 
-PlayerKey create(std::shared_ptr<Viper::AttachmentMutating> const & mutating, std::string const & nickname, service::demo::Level level) {
+PlayerKey create(std::shared_ptr<Viper::CommitAttachmentMutating> const & mutating, std::string const & nickname, service::demo::Level level) {
     auto const key{PlayerKey::create()};
     auto const property{PlayerProperty{nickname, level}};
     attachments::Player::property::set(mutating, key, property);
@@ -415,7 +415,7 @@ from gei import containers, graph
 each composed function name becomes a path to the attachment and its operation:
 
 ```python
-def create(attachment_mutating: AttachmentMutating,
+def create(attachment_mutating: CommitAttachmentMutating,
            value: int,
            position: Graph_Position,
            color: Graph_Color) -> Graph_VertexKey:
@@ -429,7 +429,7 @@ def create(attachment_mutating: AttachmentMutating,
 ```
 
 ```python
-def create(attachment_mutating: AttachmentMutating,
+def create(attachment_mutating: CommitAttachmentMutating,
            value: int,
            position: graph.Position,
            color: graph.Color) -> graph.VertexKey:
@@ -446,7 +446,7 @@ def create(attachment_mutating: AttachmentMutating,
 and the read of an optional document is untouched:
 
 ```python
-def select_all(attachment_mutating: AttachmentMutating, graph_key: Graph_GraphKey) -> None:
+def select_all(attachment_mutating: CommitAttachmentMutating, graph_key: Graph_GraphKey) -> None:
     """Select all vertices in the graph."""
     vertex_keys = Set_Graph_VertexKey()
     opt = attachments.graph_graph_topology_get(attachment_mutating, graph_key)
@@ -457,7 +457,7 @@ def select_all(attachment_mutating: AttachmentMutating, graph_key: Graph_GraphKe
 ```
 
 ```python
-def select_all(attachment_mutating: AttachmentMutating, graph_key: graph.GraphKey) -> None:
+def select_all(attachment_mutating: CommitAttachmentMutating, graph_key: graph.GraphKey) -> None:
     """Select all vertices in the graph."""
     vertex_keys = containers.Set_of_Graph_VertexKey()
     opt = attachments.Graph.topology.get(attachment_mutating, graph_key)

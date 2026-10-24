@@ -205,14 +205,14 @@ call into the business logic:
 ```cpp
 namespace gei::model_graph {
 
-gei::graph::VertexKey newVertex(std::shared_ptr<Viper::AttachmentMutating> const & attachmentMutating,
+gei::graph::VertexKey newVertex(std::shared_ptr<Viper::CommitAttachmentMutating> const & attachmentMutating,
                                 gei::graph::GraphKey const & graphKey,
                                 std::int64_t value,
                                 gei::graph::Position const & position) {
     return GE::Vertex::add(attachmentMutating, graphKey, value, position, GE::Random::makeColor());
 }
 
-void moveVertices(std::shared_ptr<Viper::AttachmentMutating> const & attachmentMutating,
+void moveVertices(std::shared_ptr<Viper::CommitAttachmentMutating> const & attachmentMutating,
                   std::set<gei::graph::VertexKey> const & vertexKeys,
                   gei::graph::Position const & offset) {
     GE::Graph::Vertices::move(attachmentMutating, vertexKeys, offset);

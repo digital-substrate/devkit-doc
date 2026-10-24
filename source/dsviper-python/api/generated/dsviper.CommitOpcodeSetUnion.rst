@@ -1,9 +1,9 @@
-﻿ValueProgram
-------------
+﻿CommitOpcodeSetUnion
+--------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueProgram
+.. autoclass:: CommitOpcodeSetUnion
    :members:
    :undoc-members:
    :show-inheritance:

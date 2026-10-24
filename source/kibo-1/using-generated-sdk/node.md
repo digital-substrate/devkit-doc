@@ -259,7 +259,7 @@ const latest = new CommitMutableState(
 ### Write — through `attachmentMutating()`, then commit
 
 The verb object exposes `set`, per-field `set<Field>`, `union<Field>`, … taking an
-`AttachmentMutating`. Nothing is persisted until you commit. A full loop against a
+`CommitAttachmentMutating`. Nothing is persisted until you commit. A full loop against a
 fresh in-memory database — a real app opens a `.cdb`, but the shape is identical (the
 generated `definitions` module seeds the schema):
 

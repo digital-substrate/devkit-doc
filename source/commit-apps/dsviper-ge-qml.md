@@ -293,12 +293,12 @@ only `dispatch` writes to the DAG.
 ## Business logic — `ge/`
 
 Identical role and almost identical code to dsviper-ge: pure-Python functions
-taking an `AttachmentMutating` plus the keys/values they need, returning
+taking an `CommitAttachmentMutating` plus the keys/values they need, returning
 the keys they create.
 
 ```python
 # ge/vertex.py
-def add(attachment_mutating: AttachmentMutating,
+def add(attachment_mutating: CommitAttachmentMutating,
         graph_key: graph.GraphKey,
         value: int,
         position: graph.Position,

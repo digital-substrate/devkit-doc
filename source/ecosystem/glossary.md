@@ -84,7 +84,7 @@ function pool
    attachment — the callable side of the data model. See
    {doc}`../dsm/function_pools`. Two flavours :
    `function_pool` (stateless) and `attachment_function_pool` (stateful, over
-   an {term}`AttachmentMutating`). When promoted across the wire, function
+   an {term}`CommitAttachmentMutating`). When promoted across the wire, function
    pools form a {term}`Service`.
 
 ```
@@ -186,18 +186,18 @@ Commit Application
 Service
    A Viper C++ server that exposes one or more
    {term}`function pools <function pool>` over a network socket.
-   Services communicates through the {term}`AttachmentMutating`.
+   Services communicates through the {term}`CommitAttachmentMutating`.
    See {doc}`../services/services`.
 
 Remote-Local protocol
    The pattern used by {term}`Service` for stateful pool calls. Business
    logic runs on the server; state reads and mutations land in the
-   **client's local** {term}`AttachmentMutating` via RPC callbacks — the
+   **client's local** {term}`CommitAttachmentMutating` via RPC callbacks — the
    roles invert during execution. Safe by isolation: nothing reaches a
    persistent store unless the client explicitly persists.
    See {doc}`../services/remote_local`.
 
-AttachmentMutating
+CommitAttachmentMutating
    The Viper C++ interface through which stateful operations read and mutate
    typed data. Implemented by `CommitMutableState` — but the interface itself is backend-agnostic. 
    The {term}`Service` protocol communicates exclusively through this interface

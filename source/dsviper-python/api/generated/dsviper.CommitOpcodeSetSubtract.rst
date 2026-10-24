@@ -1,9 +1,9 @@
-﻿ValueOpcodeXArrayInsert
+﻿CommitOpcodeSetSubtract
 -----------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueOpcodeXArrayInsert
+.. autoclass:: CommitOpcodeSetSubtract
    :members:
    :undoc-members:
    :show-inheritance:

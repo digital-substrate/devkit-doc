@@ -576,7 +576,7 @@ The field operations below write one field without reading the document, on a
 ### On a `CommitDatabase`
 
 A `CommitDatabase` keeps every commit. Its writes — `set`, `diff` and the field
-operations — go to an `AttachmentMutating`, which a `CommitMutableState` gives
+operations — go to an `CommitAttachmentMutating`, which a `CommitMutableState` gives
 (`attachmentMutating()`). `CommitStateBuilder.initialState(db)` starts the first commit,
 `CommitStateBuilder.state(db, commitId)` carries on from a commit; nothing is stored until
 the state is committed with `db.commitMutations(label, state)`:
@@ -632,7 +632,7 @@ document first.
 The field operations are typed methods named after the field: `set<Field>` for every
 field (`setF_uint8`, `setF_string`), and for a collection field `union<Field>`,
 `subtract<Field>` (set, map), `update<Field>` (map), `insert<Field>`, `remove<Field>`
-(xarray). A `Database` has no `AttachmentMutating`, so `diff` and the field operations
+(xarray). A `Database` has no `CommitAttachmentMutating`, so `diff` and the field operations
 belong to a commit database; and `del` belongs to a `Database`, a commit never removing a
 key. `diffKeys(current, other)` compares two states. The commit model itself — heads,
 history, merges — is the {doc}`../commit/index` subsystem's.
@@ -640,7 +640,7 @@ history, merges — is the {doc}`../commit/index` subsystem's.
 ### With a `CommitStore`
 
 A `CommitStore` keeps that thread for an application: `dispatch(label, callable)` runs the
-callable against a fresh mutable state — it receives the `AttachmentMutating` — and commits
+callable against a fresh mutable state — it receives the `CommitAttachmentMutating` — and commits
 what it wrote; `undo` and `redo` move along the dispatches:
 
 ```ts
@@ -769,7 +769,7 @@ players.hasPlayer(state.attachmentGetting(), "zoe").unwrap().equals(player);   /
 attachments.Player.property.get(state.attachmentGetting(), player).unwrap().nickname;
 ```
 
-An attachment function takes the state its parameter type names: an `AttachmentMutating`
+An attachment function takes the state its parameter type names: an `CommitAttachmentMutating`
 for a `mutable` function, an `AttachmentGetting` for one that only reads. The state must
 know the model — one built over the package's `definitions()`, over the
 `dsviper.Definitions` given to `connect` (which `connect` fills with the service's model;

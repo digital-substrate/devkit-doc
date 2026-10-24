@@ -261,7 +261,7 @@ sort = 10
 
 [overrides."https://docs.digitalsubstrate.io/services/remote_local.html"]
 title = "Remote-Local Protocol"
-description = "How stateful pool calls stay safe over RPC — business logic runs on the server, mutations land in the client's AttachmentMutating; isolation table."
+description = "How stateful pool calls stay safe over RPC — business logic runs on the server, mutations land in the client's CommitAttachmentMutating; isolation table."
 sort = 20
 
 # ---- Commit Applications ---------------------------------------------

@@ -1,9 +1,9 @@
-﻿ValueOpcode
------------
+﻿CommitProcessorTrace
+--------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueOpcode
+.. autoclass:: CommitProcessorTrace
    :members:
    :undoc-members:
    :show-inheritance:

@@ -1,9 +1,9 @@
-﻿ValueOpcodeXArrayRemove
+﻿CommitOpcodeDocumentSet
 -----------------------
 
 .. currentmodule:: dsviper
 
-.. autoclass:: ValueOpcodeXArrayRemove
+.. autoclass:: CommitOpcodeDocumentSet
    :members:
    :undoc-members:
    :show-inheritance:

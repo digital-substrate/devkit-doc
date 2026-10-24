@@ -8,9 +8,9 @@ stateful ``AttachmentFunctionPool`` — into a single immutable bundle
 served over a socket.
 
 Services are a Viper C++ Runtime feature. The protocol communicates
-through the ``AttachmentMutating`` interface: stateful pool
+through the ``CommitAttachmentMutating`` interface: stateful pool
 functions read and mutate whatever the client passes as their
-``AttachmentMutating`` — a value, a structure, an in-memory
+``CommitAttachmentMutating`` — a value, a structure, an in-memory
 container, or any other backend that implements the interface. The
 service mechanism itself does not persist anything and does not
 assume any particular storage tier.

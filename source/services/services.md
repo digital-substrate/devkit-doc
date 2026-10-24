@@ -34,7 +34,7 @@ string  randomString(uint32 size);
 };
 ```
 
-* **Stateless** — no `AttachmentMutating`, no backing storage, no
+* **Stateless** — no `CommitAttachmentMutating`, no backing storage, no
   side effects on persisted data.
 * **Immediate** — execute synchronously, return immediately.
 * **Type-safe** — parameters and return value validated through the
@@ -44,7 +44,7 @@ string  randomString(uint32 size);
 
 Groups functions that operate inside a stateful context: the state the
 client passes at call time, read through an `AttachmentGetting`, and
-written through an `AttachmentMutating` by the functions declared
+written through an `CommitAttachmentMutating` by the functions declared
 `mutable`.
 
 ```dsm
@@ -58,9 +58,9 @@ optional<key<Player>> hasPlayer(string nickname);
 * **Stateful** — each call takes a state passed by the client at call
   time.
 * **`mutable`** — a function marked `mutable` in the DSM takes an
-  `AttachmentMutating` and may write; a function without it
+  `CommitAttachmentMutating` and may write; a function without it
   (`hasPlayer` above) takes an `AttachmentGetting` and only reads.
-* **`AttachmentGetting` and `AttachmentMutating` are the protocol**,
+* **`AttachmentGetting` and `CommitAttachmentMutating` are the protocol**,
   not the storage. The service has no opinion on what backs the
   interface — the client picks the implementation that fits its
   scenario, and the service reads from / writes to it through the
@@ -202,7 +202,7 @@ if tools.is_available():
     print(f"add_vector(v1,v2) -> {tools.add_vector(v1, v2)}")
 
 # Stateful — the typed proxy of the pool PlayerModel. The client passes the
-# AttachmentMutating it wants to use as the receptacle; execution runs on the
+# CommitAttachmentMutating it wants to use as the receptacle; execution runs on the
 # SERVER, and mutations land in the CLIENT-LOCAL `mutating` via the
 # Remote-Local protocol below.
 player_model = PlayerModelRemote(service_remote)
@@ -226,7 +226,7 @@ that works because `connect()` fills it with the service's model, so the
 state knows the attachments the pool writes. A state over empty
 definitions fails on the first write with an *unregistered attachment*
 error; the package's own `service.definitions()` works too. `create` is
-`mutable` and takes the `AttachmentMutating`; `has_player` only reads and
+`mutable` and takes the `CommitAttachmentMutating`; `has_player` only reads and
 takes an `AttachmentGetting` — here the mutable state's, which sees what
 `create` wrote.
 
@@ -257,7 +257,7 @@ if (tools.isAvailable()) {
 }
 
 // Stateful call — typed C++ proxy. The client passes its own
-// AttachmentMutating receptacle as the call's state.
+// CommitAttachmentMutating receptacle as the call's state.
 auto const playerModel{service::player_model::Remote{service}};
 if (playerModel.isAvailable()) {
     auto state{Viper::CommitState::make(Viper::CommitId::Invalid(), definitions, {})};
@@ -304,7 +304,7 @@ marshalling for each method. All three languages get them from the
 
 Stateful pool calls (`AttachmentFunctionPool`) use the
 {doc}`remote_local` — the business logic runs on the server, but every
-read and mutation lands in the **client's local** `AttachmentMutating`
+read and mutation lands in the **client's local** `CommitAttachmentMutating`
 via RPC callbacks. The roles invert during execution, and persistence
 is triggered by the client alone, never by the server. That isolation
 is what makes the design safe at the state-ownership level.

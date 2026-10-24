@@ -36,11 +36,11 @@ Overview
    * - :doc:`values`
      - Value instances (``Value``, ``ValueString``, ``ValueVector``, etc.)
    * - :doc:`attachments`
-     - Attachments (``Attachment``, ``AttachmentGetting``, ``AttachmentMutating``, etc.)
+     - Attachments (``Attachment``, ``AttachmentGetting``, ``CommitAttachmentMutating``, etc.)
    * - :doc:`database`
      - Persistence (``Database``, ``DatabaseSQLite``, etc.)
    * - :doc:`commit`
-     - Versioned persistence (``CommitDatabase``, ``CommitState``, ``AttachmentMutating``, etc.)
+     - Versioned persistence (``CommitDatabase``, ``CommitState``, ``CommitAttachmentMutating``, etc.)
    * - :doc:`reconciliation`
      - Merge reconciliation (``CommitMergeAnalyzer``, ``CommitMergeConflict``, etc.)
    * - :doc:`transfer`
@@ -86,9 +86,9 @@ Between them they cover the table below:
    * - **Versioned Persistence**
      - ``CommitDatabase``, ``CommitState`` for DAG-based history
    * - **Mutation Context**
-     - ``CommitMutableState``, ``AttachmentMutating`` for isolated evaluation
+     - ``CommitMutableState``, ``CommitAttachmentMutating`` for isolated evaluation
    * - **Path-Based Mutations**
-     - ``Path``, ``AttachmentMutating.update()`` for field-level writes that converge when disjoint
+     - ``Path``, ``CommitAttachmentMutating.update()`` for field-level writes that converge when disjoint
    * - **Undo/Redo**
      - ``CommitStore`` for application-level undo with full state restoration
    * - **Synchronization**

@@ -18,7 +18,7 @@ filed: `att.createKey().toParentKey()` for the parent concept,
 
 **When to use**: reach for an attachment whenever you need to store and
 retrieve values keyed by document. {js:class}`AttachmentGetting` provides
-read access (`keys`, `get`, `has`); {js:class}`AttachmentMutating` **is** one —
+read access (`keys`, `get`, `has`); {js:class}`CommitAttachmentMutating` **is** one —
 it extends it, as in C++, so it is accepted wherever read access is required and
 `attachmentGetting()` hands out the read-only view of the same attachments —
 and adds the write operations (`set`, `update`, and the collection-field ops
@@ -35,7 +35,7 @@ const {
 const db = CommitDatabase.createInMemory();
 db.extendDefinitions(defs.const());
 
-// Write via AttachmentMutating
+// Write via CommitAttachmentMutating
 const mutableState = new CommitMutableState(CommitStateBuilder.initialState(db));
 const mutating = mutableState.attachmentMutating();
 mutating.set(att, key, 42);                 // INT64 document
@@ -79,7 +79,7 @@ Attachment
 
 ```{js-summary}
 AttachmentGetting
-AttachmentMutating
+CommitAttachmentMutating
 ```
 
 ## Reference
@@ -92,6 +92,6 @@ AttachmentMutating
 :members:
 ```
 
-```{js:autoclass} AttachmentMutating
+```{js:autoclass} CommitAttachmentMutating
 :members:
 ```

@@ -152,26 +152,26 @@ User-Defined Values
 Value Program
 -------------
 
-A ``ValueProgram`` is a sequence of opcodes that describe mutations to values.
+A ``CommitProgram`` is a sequence of opcodes that describe mutations to values.
 Each opcode represents an atomic operation (set, update, union, subtract, etc.).
 
 .. autosummary::
    :toctree: generated/
    :nosignatures:
 
-   dsviper.ValueProgram
-   dsviper.ValueOpcodeKey
-   dsviper.ValueOpcode
-   dsviper.ValueOpcodeDocumentSet
-   dsviper.ValueOpcodeDocumentUpdate
-   dsviper.ValueOpcodeMapUnion
-   dsviper.ValueOpcodeMapSubtract
-   dsviper.ValueOpcodeMapUpdate
-   dsviper.ValueOpcodeSetUnion
-   dsviper.ValueOpcodeSetSubtract
-   dsviper.ValueOpcodeXArrayInsert
-   dsviper.ValueOpcodeXArrayRemove
-   dsviper.ValueOpcodeXArrayUpdate
+   dsviper.CommitProgram
+   dsviper.CommitOpcodeKey
+   dsviper.CommitOpcode
+   dsviper.CommitOpcodeDocumentSet
+   dsviper.CommitOpcodeDocumentUpdate
+   dsviper.CommitOpcodeMapUnion
+   dsviper.CommitOpcodeMapSubtract
+   dsviper.CommitOpcodeMapUpdate
+   dsviper.CommitOpcodeSetUnion
+   dsviper.CommitOpcodeSetSubtract
+   dsviper.CommitOpcodeXArrayInsert
+   dsviper.CommitOpcodeXArrayRemove
+   dsviper.CommitOpcodeXArrayUpdate
 
 Executing a program leaves a trace of the opcodes it ran, in the same
 vocabulary:
@@ -180,6 +180,6 @@ vocabulary:
    :toctree: generated/
    :nosignatures:
 
-   dsviper.ValueProcessorTrace
-   dsviper.ValueProcessorTraceOpcode
+   dsviper.CommitProcessorTrace
+   dsviper.CommitProcessorTraceOpcode
 

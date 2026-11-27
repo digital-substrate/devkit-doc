@@ -416,6 +416,12 @@ This is essential for:
 - 3D meshes with millions of vertices
 - Video/audio data
 
+A stream never closed — a process killed mid-write, a database closed before its stream
+was let go — keeps its rows at their full declared size. On a file database,
+{py:meth}`~dsviper.DatabaseSQLite.purge_unfrozen_blobs` (also on
+{py:class}`~dsviper.CommitDatabaseSQLite`) deletes them and returns the bytes freed. It
+discards a write in progress too, so call it when none is under way.
+
 ## When to Use Each Type
 
 | Scenario            | Recommendation                    |

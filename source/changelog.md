@@ -69,6 +69,19 @@ The engine shipped inside both bindings; `viperVersion()` reports this version.
 Binding- or packaging-only releases are omitted — except a *phantom* version (a runtime
 number minted with no runtime change, from a lockstep bump), listed to explain the gap.
 
+### 1.2.31 — 2026-11-27
+
+**Added**
+
+- **`purgeUnfrozenBlobs` on `CommitDatabaseSQLite` and `DatabaseSQLite`** deletes the blob writes left unfrozen, which a killed process or an unreleased stream left in the file for good, and returns the bytes freed.
+
+**Fixed**
+
+- **Decoding definitions is linear again**: a deeply nested model no longer takes exponential time.
+- **An extension adding nothing writes nothing**: `extendDefinitions` with definitions the database already holds neither rewrites the file nor decodes them again, so it succeeds on a database opened read-only.
+- **A non-ASCII path is UTF-8 on Windows** in the stream and DSM files, error messages, local sockets and the path an RPC server sends: they used the ANSI code page.
+- **A blob copy interrupted before its freeze is resumed**: `createZeroBlob` replaces an unfrozen reservation, refusing only a frozen blob, so `CommitSynchronizer` no longer copies a commit whose blob stays unreadable.
+
 ### 1.2.30 — 2026-10-23
 
 **Added**
@@ -485,6 +498,21 @@ Initial release.
 
 The PyPI wheel (`pip install dsviper`). Its `PATCH` stream is independent of the
 runtime; each release notes the runtime version it ships.
+
+### 1.2.32 — 2026-11-27
+
+*Ships runtime 1.2.31.*
+
+**Added**
+
+- **`purge_unfrozen_blobs()` on `CommitDatabaseSQLite` and `DatabaseSQLite`** deletes the blob writes left unfrozen, which a killed process or an unreleased stream left in the file for good, and returns the bytes freed.
+
+**Fixed**
+
+- **Decoding definitions is linear again**: a large model decodes about ten times faster, and a deeply nested one no longer takes exponential time to create or decode.
+- **`extend_definitions` with definitions the database already holds writes nothing**, so it succeeds on a database opened read-only, and opening a database with its own definitions no longer decodes them several times.
+- **A blob copy interrupted before its freeze is resumed**: `create_zero_blob` replaces an unfrozen reservation, refusing only a frozen blob, so `CommitSynchronizer` no longer copies a commit whose blob stays unreadable.
+- **A non-ASCII path reaches the file it names on Windows**: `is_compatible`, the SQLite classes, the stream files, `CommitDatabaseServer`, `DSMBuilder.assemble` and local sockets read it in the ANSI code page, and missed it.
 
 ### 1.2.31 — 2026-10-23
 
@@ -999,6 +1027,21 @@ Initial release.
 ## dsviper for Node.js
 
 The npm package `@digitalsubstrate/dsviper`. See {doc}`dsviper-node/index`.
+
+### 1.2.17 — 2026-11-27
+
+*Ships runtime 1.2.31.*
+
+**Added**
+
+- **`purgeUnfrozenBlobs()` on `CommitDatabaseSQLite` and `DatabaseSQLite`** deletes the blob writes left unfrozen, which a killed process or an unreleased stream left in the file for good, and returns the bytes freed.
+
+**Fixed**
+
+- **Decoding definitions is linear again**: a large model decodes about ten times faster, and a deeply nested one no longer takes exponential time to create or decode.
+- **`extendDefinitions` with definitions the database already holds writes nothing**, so it succeeds on a database opened read-only, and opening a database with its own definitions no longer decodes them several times.
+- **A blob copy interrupted before its freeze is resumed**: `createZeroBlob` replaces an unfrozen reservation, refusing only a frozen blob, so `CommitSynchronizer` no longer copies a commit whose blob stays unreadable.
+- **A non-ASCII path reaches the file it names on Windows**: the stream files, `DSMBuilder.assemble` and local sockets read it in the ANSI code page, and `path()` answered it in that page.
 
 ### 1.2.16 — 2026-10-23
 

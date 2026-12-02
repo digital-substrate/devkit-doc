@@ -2,9 +2,9 @@
 
 Viper assumes the **caller owns synchronization**. The core runtime
 carries no internal locking — concurrency control is provided *around*
-it (at the server layer, and for Python at the GIL), never *inside* it.
-Same delegation stance as the {doc}`security` posture, on memory rather
-than the network.
+it (at the server layer, for Python at the GIL, and for Node at the event
+loop), never *inside* it. Same delegation stance as the {doc}`security`
+posture, on memory rather than the network.
 
 ## The C++ runtime
 
@@ -67,12 +67,47 @@ re-enables the GIL (CPython's compatibility fallback) — safe by
 forfeiting parallelism rather than racing. Without the GIL, every
 "caller-synchronized" hazard above would be a live Python data race.
 
+## Node and dsviper
+
+In Node, the boundary is the thread. JavaScript runs one call at a time on
+it, and a dsviper call is synchronous: it returns only when the C++ work is
+done, so two calls of one thread never run in parallel.
+
+> On one thread, dsviper's safety in Node is the event loop's doing, not
+> the runtime's.
+
+**A call blocks the event loop.** While dsviper reads, writes or decodes,
+no timer, callback or I/O of that thread runs. In a server, keep each call
+short and yield between calls.
+
+**A callback runs inside the call.** A progress or notification handler is
+called on the same thread, before the call that triggered it returns.
+What it calls in dsviper runs nested in that call.
+
+**Workers run in parallel.** Each `worker_threads` Worker loads the module
+and owns its objects: it builds its own definitions and calls
+`Database.open` or `CommitDatabase.open` itself. An object never leaves its
+thread. Send a value with `Value.encode` and read it with `Value.decode`;
+`structuredClone` gives an inert object. Processes follow the same rule.
+
+```{warning}
+Before `@digitalsubstrate/dsviper` 1.2.18, load the module from **one
+thread per process, once**, and use processes for parallelism. Loading it
+in a second thread, such as a Worker, can end the process on a native error
+(`open_handle_scopes` is one), even if the threads share no object and even
+after the Worker has exited. A tool that runs your code in a pool of
+threads, as some test runners do, is in the same case.
+```
+
 ## Guidance by consumer
 
 - **Python / wheel (today):** dsviper is safe to call from multiple
   threads — the GIL serializes them — but you get no parallelism from it.
   Do not assume free-threading; the current wheel falls back to the GIL
   there.
+- **Node:** keep calls short, since each blocks the event loop of its
+  thread. For parallelism, use Workers (from 1.2.18) or processes, each
+  with its own objects and its own open database.
 - **C++ direct:** share immutables freely; synchronize mutables yourself;
   keep `Definitions` `const` after building; one `CommitStore` per
   context.

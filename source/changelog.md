@@ -1028,6 +1028,14 @@ Initial release.
 
 The npm package `@digitalsubstrate/dsviper`. See {doc}`dsviper-node/index`.
 
+### 1.2.18 — 2026-12-02
+
+*Ships runtime 1.2.31.*
+
+**Fixed**
+
+- **The module can be loaded by several threads of a process**: a `worker_threads` Worker loading it ended the process on a native error, such as `open_handle_scopes`. Each Worker now has its own classes, and can be terminated during a call. See {doc}`ecosystem/concurrency`.
+
 ### 1.2.17 — 2026-11-27
 
 *Ships runtime 1.2.31.*

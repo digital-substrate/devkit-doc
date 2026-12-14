@@ -8,7 +8,7 @@ The first-party :term:`Kibo template` pack. From a DSM model, it produces
 :term:`Viper` runtime.
 
 This section documents the kibo 2 line of the pack: ``kibo-template-viper``
-2.1.0, which consumes Template Model 2.
+2.1.3, which consumes Template Model 2.
 
 
 Place in the ecosystem
@@ -147,7 +147,7 @@ Here, a C++ header of a model named ``features``:
    // Demo -- the types this namespace declares.
    //
    // Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
-   // Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
+   // Templates: kibo-template-viper 2.1.3 (MIT), Template Model 2.
    // Runtime: this file links against the `viper` C++ runtime >=1.2.30 <1.3.0,
    // distributed under LicenseRef-DigitalSubstrate-Commercial-1.2.
    // Commercial use requires a Commercial Licence from Digital Substrate.

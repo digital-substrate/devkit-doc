@@ -100,7 +100,7 @@ add `"PoolRemote"` or `"AttachmentPoolRemote"` when the model declares pools a c
 
 ```json
 // Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
-// Templates: kibo-template-viper 2.1.0 (MIT), Template Model 2.
+// Templates: kibo-template-viper 2.1.3 (MIT), Template Model 2.
 
 {
     "compilerOptions": {

@@ -41,7 +41,7 @@ when the model declares pools a client calls.
 
 ```toml
 # Generated from features.dsm.json by kibo-2.1.0.jar. Do not edit by hand.
-# Templates: kibo-template-viper 2.1.4 (MIT), Template Model 2.
+# Templates: kibo-template-viper 2.1.5 (MIT), Template Model 2.
 # Runtime: this file declares a dependency on `dsviper` >=1.2.31 <1.3.0,
 # distributed under LicenseRef-DigitalSubstrate-Commercial-1.2.
 # Commercial use requires a Commercial Licence from Digital Substrate.

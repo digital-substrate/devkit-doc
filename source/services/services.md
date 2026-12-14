@@ -103,7 +103,7 @@ Viper::ServiceServer::run(serverSocket, service, logging, cancelation);
 
 The laboratory builds this server as `build/service/cpp/service_server`
 (the `service_server` target of its CMake project, which
-`service/cpp/run_test.sh` builds with
+`service/cpp/run_test.py` builds with
 `cmake -S . -B build && cmake --build build --target service_server`
 from the repository root). It listens on TCP with `-a <address> -p <port>`,
 or on a local socket with `-s <socket path>`, and serves until stopped:

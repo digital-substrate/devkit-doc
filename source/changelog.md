@@ -69,6 +69,26 @@ The engine shipped inside both bindings; `viperVersion()` reports this version.
 Binding- or packaging-only releases are omitted — except a *phantom* version (a runtime
 number minted with no runtime change, from a lockstep bump), listed to explain the gap.
 
+### 1.2.32 — 2026-12-15
+
+**Changed**
+
+- **The static reader reads a tuple's elements in stream order under every compiler**, one statement at a time instead of one braced list, whose order MSVC does not keep for every constructor.
+
+**Fixed**
+
+- **`to_dsm` writes an attachment function pool with its own keyword**: it wrote `function_pool`, so the text parsed back as a plain pool, or failed on a `mutable` function.
+- **Four errors raise their own code**: a merge with an ancestor `CommitErrors:10`, a path index out of range `PathErrors:23`, an unresolved type name `DSMConvertErrors:20`, a conflicting attachment `TypeErrors:87`.
+- **`CommitStore::extendDefinitions` without a state no longer crashes**: it extends and builds none.
+- **`CommitSynchronizer` logs its mode**: a run opens with fetch, push or sync, and a commit or blob id is parted from what follows it.
+- **A local socket path too long for its address is refused**: it was cut to the 103 bytes `sun_path` holds on macOS (107 on Linux), so the socket bound or connected another path.
+- **A socket that fails to connect or bind releases its descriptor**: `makeActiveLocal`, `makePassiveLocal`, `makePassiveInet` and the Windows `makeActiveInet` kept one open per refusal.
+- **On Windows, a failed `accept` or `socket` raises**: `INVALID_SOCKET`, an unsigned value, passed for a socket and the failure surfaced later.
+- **On Windows, a failed `select` or `ioctlsocket` names its cause**: `acceptNonBlock`, `waitReadable` and `setNonBlock` read `errno`, which Winsock does not set.
+- **`CommitDatabaseServer` keeps serving after a failed accept**: `step` returned false, which ends the serving loop.
+- **A failed accept waits a period before the next one**, in `CommitDatabaseServer`, `ServiceServer` and `database_repository_server`: they retried at once.
+- **A remote call that loses its peer closes the connection**: `RPCConnection::call` left it open.
+
 ### 1.2.31 — 2026-11-27
 
 **Added**
@@ -498,6 +518,27 @@ Initial release.
 
 The PyPI wheel (`pip install dsviper`). Its `PATCH` stream is independent of the
 runtime; each release notes the runtime version it ships.
+
+### 1.2.33 — 2026-12-15
+
+*Ships runtime 1.2.32.*
+
+**Changed**
+
+- **A Value of another type is a type error at any depth, by every path**: `TypeErrors:110: expected bool, got uint8`, the message the Node binding gives. Only messages change.
+
+**Fixed**
+
+- **`to_dsm()` writes an attachment function pool with its own keyword**: it wrote `function_pool`, so the text parsed back as a plain pool, or failed on a `mutable` function.
+- **Four errors raise their own code**: a merge with an ancestor `CommitErrors:10`, a path index out of range `PathErrors:23`, an unresolved type name `DSMConvertErrors:20`, a conflicting attachment `TypeErrors:87`.
+- **`CommitStore.extend_definitions()` after `set_database()` alone no longer crashes the interpreter**: it extends and builds none.
+- **`CommitSynchronizer` logs its mode**: a run opens with fetch, push or sync, and a commit or blob id is parted from what follows it.
+- **A local socket path too long for its address is refused**: `Socket.create_passive_local()` and `connect_local()` cut it to 103 bytes on macOS (107 on Linux), so the socket bound or connected another path.
+- **A socket that fails to connect or bind releases its descriptor**: `connect_local()`, `Socket.create_passive_local()` and `Socket.create_passive_inet()` kept one open per refusal.
+- **On Windows, a failed `accept` or `socket` raises**: an invalid socket passed for a valid one and the failure surfaced later.
+- **On Windows, a socket error names its cause**: waiting on a socket or switching it to non-blocking reported another cause than the one Windows gave.
+- **`CommitDatabaseServer` keeps serving after a failed accept**: `step()` returned False, so one client leaving before it was accepted stopped the server.
+- **A remote that loses its peer during a call is closed**: `is_closed()` still answered False, and a peer gone before answering gave an error that did not say so.
 
 ### 1.2.32 — 2026-11-27
 
@@ -1027,6 +1068,29 @@ Initial release.
 ## dsviper for Node.js
 
 The npm package `@digitalsubstrate/dsviper`. See {doc}`dsviper-node/index`.
+
+### 1.2.19 — 2026-12-15
+
+*Ships runtime 1.2.32.*
+
+**Changed**
+
+- **A Value of another type is a type error at any depth, by every path**: `TypeErrors:110: expected bool, got uint8`, the message the Python binding gives. Only messages change.
+
+**Fixed**
+
+- **`toDsm()` writes an attachment function pool with its own keyword**: it wrote `function_pool`, so the text parsed back as a plain pool, or failed on a `mutable` function.
+- **Four errors raise their own code**: a merge with an ancestor `CommitErrors:10`, a path index out of range `PathErrors:23`, an unresolved type name `DSMConvertErrors:20`, a conflicting attachment `TypeErrors:87`.
+- **`CommitStore.extendDefinitions()` after `setDatabase()` alone no longer crashes the process**: it extends and builds none.
+- **`CommitSynchronizer` logs its mode**: a run opens with fetch, push or sync, and a commit or blob id is parted from what follows it.
+- **Containers built from arrays are faster**: `new ValueVector(type, array)` and `append` take a third of the time, as fast as `Value.create`.
+- **A wrapped Value of another type is refused where a map is expected inside a container**: `Value.create(vector<map<…>>, [someValue])` made an empty map of it.
+- **A local socket path too long for its address is refused**: `Socket.createPassiveLocal()` and `connectLocal()` cut it to 103 bytes on macOS (107 on Linux), so the socket bound or connected another path.
+- **A socket that fails to connect or bind releases its descriptor**: `connectLocal()`, `Socket.createPassiveLocal()` and `Socket.createPassiveInet()` kept one open per refusal.
+- **On Windows, a failed `accept` or `socket` throws**: an invalid socket passed for a valid one and the failure surfaced later.
+- **On Windows, a socket error names its cause**: waiting on a socket or switching it to non-blocking reported another cause than the one Windows gave.
+- **`CommitDatabaseServer` keeps serving after a failed accept**: `step()` returned false, so one client leaving before it was accepted stopped the server.
+- **A remote that loses its peer during a call is closed**: `isClosed()` still answered false, and a peer gone before answering gave an error that did not say so.
 
 ### 1.2.18 — 2026-12-02
 

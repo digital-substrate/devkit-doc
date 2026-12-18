@@ -69,6 +69,12 @@ The engine shipped inside both bindings; `viperVersion()` reports this version.
 Binding- or packaging-only releases are omitted — except a *phantom* version (a runtime
 number minted with no runtime change, from a lockstep bump), listed to explain the gap.
 
+### 1.2.33 — 2026-12-17
+
+**Changed**
+
+- **Loading a commit is faster**: a document's type is taken from its attachment when it matches, instead of being rebuilt, and decoded values are no longer copied.
+
 ### 1.2.32 — 2026-12-15
 
 **Changed**
@@ -518,6 +524,14 @@ Initial release.
 
 The PyPI wheel (`pip install dsviper`). Its `PATCH` stream is independent of the
 runtime; each release notes the runtime version it ships.
+
+### 1.2.34 — 2026-12-17
+
+*Ships runtime 1.2.33.*
+
+**Changed**
+
+- **Loading a commit is faster**: a document's type is taken from its attachment when it matches, instead of being rebuilt, and decoded values are no longer copied.
 
 ### 1.2.33 — 2026-12-15
 
@@ -1068,6 +1082,14 @@ Initial release.
 ## dsviper for Node.js
 
 The npm package `@digitalsubstrate/dsviper`. See {doc}`dsviper-node/index`.
+
+### 1.2.20 — 2026-12-17
+
+*Ships runtime 1.2.33.*
+
+**Changed**
+
+- **Loading a commit is faster**: a document's type is taken from its attachment when it matches, instead of being rebuilt, and decoded values are no longer copied.
 
 ### 1.2.19 — 2026-12-15
 
